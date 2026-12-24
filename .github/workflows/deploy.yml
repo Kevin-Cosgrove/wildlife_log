@@ -1,0 +1,167 @@
+name: Deploy Prod
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy Wildlife Dex (prod)
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required GitHub variables
+        env:
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          if [[ -z "${AWS_DEPLOY_ROLE_ARN}" ]]; then
+            echo "::error::Missing prod environment variable AWS_DEPLOY_ROLE_ARN."
+            exit 1
+          fi
+          if [[ -z "${TF_STATE_BUCKET}" ]]; then
+            echo "::error::Missing repository variable TF_STATE_BUCKET."
+            exit 1
+          fi
+
+      - name: Configure AWS credentials (OIDC prod deploy role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
+
+      - name: Package Python 3.12 Lambda artifact
+        run: |
+          (cd backend && uv sync --frozen --no-dev)
+          ./scripts/build_backend.sh
+
+      - name: Initialize remote Terraform state (infra/main)
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          terraform -chdir=infra/main init \
+            -backend-config="bucket=${TF_STATE_BUCKET}" \
+            -backend-config="key=wildlife-dex/prod/terraform.tfstate" \
+            -backend-config="region=us-east-1" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+
+      - name: Apply Terraform stack (prod)
+        env:
+          GEMINI_API_KEY_SSM_PARAMETER_NAME: ${{ vars.GEMINI_API_KEY_SSM_PARAMETER_NAME }}
+          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+        run: |
+          TF_ARGS=(-auto-approve -no-color -var="environment=prod")
+          if [[ -n "${GEMINI_API_KEY_SSM_PARAMETER_NAME}" ]]; then
+            TF_ARGS+=(-var="gemini_api_key_ssm_parameter_name=${GEMINI_API_KEY_SSM_PARAMETER_NAME}")
+          fi
+          if [[ -n "${CUSTOM_DOMAIN_NAME}" ]]; then
+            TF_ARGS+=(-var="custom_domain_name=${CUSTOM_DOMAIN_NAME}")
+          fi
+          if [[ -n "${ACM_CERTIFICATE_ARN}" ]]; then
+            TF_ARGS+=(-var="acm_certificate_arn=${ACM_CERTIFICATE_ARN}")
+          fi
+          terraform -chdir=infra/main apply "${TF_ARGS[@]}"
+
+      - name: Export Terraform outputs
+        id: tf_outputs
+        run: |
+          {
+            echo "aws_region=$(terraform -chdir=infra/main output -raw aws_region)"
+            echo "api_endpoint=$(terraform -chdir=infra/main output -raw api_endpoint)"
+            echo "cognito_user_pool_id=$(terraform -chdir=infra/main output -raw cognito_user_pool_id)"
+            echo "cognito_user_pool_client_id=$(terraform -chdir=infra/main output -raw cognito_user_pool_client_id)"
+            echo "web_bucket_name=$(terraform -chdir=infra/main output -raw web_bucket_name)"
+            echo "cloudfront_distribution_id=$(terraform -chdir=infra/main output -raw cloudfront_distribution_id)"
+            echo "web_url=$(terraform -chdir=infra/main output -raw web_url)"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Build React PWA with runtime configuration
+        working-directory: frontend
+        env:
+          VITE_AWS_REGION: ${{ steps.tf_outputs.outputs.aws_region }}
+          VITE_API_ENDPOINT: ${{ steps.tf_outputs.outputs.api_endpoint }}
+          VITE_COGNITO_USER_POOL_ID: ${{ steps.tf_outputs.outputs.cognito_user_pool_id }}
+          VITE_COGNITO_CLIENT_ID: ${{ steps.tf_outputs.outputs.cognito_user_pool_client_id }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sync PWA assets to private S3 hosting bucket
+        env:
+          AWS_REGION: ${{ steps.tf_outputs.outputs.aws_region }}
+          WEB_BUCKET: ${{ steps.tf_outputs.outputs.web_bucket_name }}
+        run: |
+          # Sync hashed/immutable static assets first
+          aws s3 sync frontend/dist/ "s3://${WEB_BUCKET}/" \
+            --region "${AWS_REGION}" \
+            --delete \
+            --exclude "index.html" \
+            --exclude "manifest.webmanifest" \
+            --exclude "sw.js" \
+            --exclude "registerSW.js" \
+            --cache-control "public, max-age=31536000, immutable"
+
+          # Upload SPA entrypoints and PWA metadata with no-cache
+          for entry in index.html manifest.webmanifest sw.js registerSW.js; do
+            if [[ -f "frontend/dist/${entry}" ]]; then
+              aws s3 cp "frontend/dist/${entry}" "s3://${WEB_BUCKET}/${entry}" \
+                --region "${AWS_REGION}" \
+                --cache-control "no-cache, no-store, must-revalidate"
+            fi
+          done
+
+      - name: Invalidate CloudFront entrypoints
+        env:
+          CF_DIST_ID: ${{ steps.tf_outputs.outputs.cloudfront_distribution_id }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${CF_DIST_ID}" \
+            --paths "/index.html" "/manifest.webmanifest" "/sw.js" "/registerSW.js" >/dev/null
+
+      - name: Publish deployment summary
+        env:
+          WEB_URL: ${{ steps.tf_outputs.outputs.web_url }}
+          API_ENDPOINT: ${{ steps.tf_outputs.outputs.api_endpoint }}
+          AWS_REGION: ${{ steps.tf_outputs.outputs.aws_region }}
+        run: |
+          {
+            echo "## Wildlife Dex Production Deployment"
+            echo ""
+            echo "- **Web URL:** ${WEB_URL}"
+            echo "- **API Endpoint:** ${API_ENDPOINT}"
+            echo "- **AWS Region:** \`${AWS_REGION}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"

@@ -1,0 +1,11 @@
+project_name                      = "wildlife-dex"
+environment                       = "prod"
+aws_region                        = "us-east-1"
+gemini_api_key_ssm_parameter_name = "/schoolhouse-rock-prod/gemini-api-key"
+
+# Optional custom domain (leave commented to use default CloudFront HTTPS URL)
+# custom_domain_name  = "dex.example.com"
+# acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/..."
+
+# Optional local dev CORS origins
+# extra_cors_origins = ["http://localhost:5173"]

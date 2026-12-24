@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Wildlife Dex">
+  <rect width="512" height="512" rx="112" fill="#0b3b52" />
+  <circle cx="256" cy="256" r="176" fill="#146b5c" />
+  <circle cx="256" cy="256" r="142" fill="#f4f7f5" />
+  <path d="M126 276c34-28 66-28 100 0s66 28 100 0 52-18 60-8v58c-28 48-76 72-130 72s-102-24-130-72v-50z" fill="#135a78" />
+  <circle cx="256" cy="212" r="46" fill="#d95d39" />
+  <circle cx="256" cy="212" r="20" fill="#f4f7f5" />
+</svg>

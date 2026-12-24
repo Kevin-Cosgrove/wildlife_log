@@ -1,0 +1,22 @@
+# Tasks
+
+## 1. Bootstrap GitHub OIDC IAM Roles (`infra/bootstrap/`)
+
+- [x] 1.1 Add `github_repo` (default `"Kevin-Cosgrove/wildlife_log"`), `github_environment` (default `"prod"`), and `create_oidc_provider` (default `false`) variables to `infra/bootstrap/variables.tf`, and verify `terraform fmt -check infra/bootstrap/` passes
+- [x] 1.2 Add the optional `aws_iam_openid_connect_provider` resource (`count = var.create_oidc_provider ? 1 : 0`), account OIDC ARN fallback local, `wildlife-dex-github-plan-prod` role (trusted for `pull_request` and `refs/heads/main` with `ReadOnlyAccess` and S3 state lock access), and `wildlife-dex-github-deploy-prod` role (trusted strictly for `environment:${var.github_environment}` with resource-scoped permissions for Wildlife Dex services and no SSM permissions) in `infra/bootstrap/main.tf`, and verify `terraform -chdir=infra/bootstrap init -backend=false && terraform -chdir=infra/bootstrap validate` passes
+- [x] 1.3 Export `github_plan_role_arn` and `github_deploy_role_arn` outputs in `infra/bootstrap/outputs.tf` while preserving existing state-bucket and `backend_hcl_snippet` outputs, update the bootstrap section of `infra/README.md` with the new OIDC variables and outputs, and verify `terraform fmt -recursive -check infra/` and `terraform -chdir=infra/bootstrap validate` pass
+
+## 2. Pull-Request CI & Terraform Plan Workflow (`.github/workflows/ci.yml`)
+
+- [x] 2.1 Create `.github/workflows/ci.yml` triggered on `pull_request` and `push` to `main` with `contents: read` and `id-token: write` permissions, implementing parallel `backend` (`uv sync --extra dev` and `uv run pytest`) and `frontend` (`npm ci`, `npm run typecheck`, `npm test`, `npm run build`) jobs, and verify those exact commands succeed locally in `backend/` and `frontend/`
+- [x] 2.2 Add the `terraform` job to `.github/workflows/ci.yml` running `terraform fmt -recursive -check infra/` and offline `terraform validate` for both `infra/bootstrap` and `infra/main`, plus gated pull-request steps (`vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''`) that authenticate via OIDC, package `backend/dist/backend.zip` via `uv sync --frozen --no-dev` and `./scripts/build_backend.sh`, initialize remote S3 state with inline `-backend-config` arguments, and run `terraform plan -no-color -var="environment=prod"` (forwarding optional variable overrides when set), and verify YAML syntax parses cleanly and local offline Terraform/packaging steps succeed
+
+## 3. Full-Stack Production Deploy Workflow (`.github/workflows/deploy.yml`)
+
+- [x] 3.1 Create `.github/workflows/deploy.yml` triggered on `push` to `main` and `workflow_dispatch` with `concurrency: { group: deploy-prod, cancel-in-progress: false }`, `environment: prod`, and `permissions: { contents: read, id-token: write }`, implementing OIDC authentication (`vars.AWS_DEPLOY_ROLE_ARN`), `uv` Python 3.12 runtime sync and `./scripts/build_backend.sh` packaging, and `infra/main` `terraform init` + `terraform apply -auto-approve` with inline remote `-backend-config` and `$GITHUB_OUTPUT` exports, and verify every exported output name matches `infra/main/outputs.tf`
+- [x] 3.2 Add the React PWA build (`VITE_AWS_REGION`, `VITE_API_ENDPOINT`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID`), private S3 asset sync (immutable `Cache-Control` for hashed assets; `no-cache, no-store, must-revalidate` for `index.html`, `manifest.webmanifest`, `sw.js`, and `registerSW.js`), CloudFront cache invalidation for those entrypoints, and `$GITHUB_STEP_SUMMARY` URL reporting to `.github/workflows/deploy.yml`, and verify the Vite env vars and S3/CloudFront entrypoint rules match `scripts/deploy.sh`
+- [x] 3.3 Document the one-time GitHub Environment (`prod`, restricted to `main`), repository/environment variable setup (`TF_STATE_BUCKET`, `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, and optional overrides), and GitHub Actions CI/CD vs. local `./scripts/deploy.sh` usage in `infra/README.md`, and verify all documented paths, variable names, and commands match the implementation
+
+## 4. End-to-End Local Verification
+
+- [x] 4.1 Run integrated pre-merge verification across all changed surfaces (`terraform fmt -recursive -check infra/`, offline `terraform validate` in `infra/bootstrap` and `infra/main`, YAML syntax validation of `.github/workflows/*.yml`, `./scripts/build_backend.sh`, backend `uv run pytest`, and frontend `npm run typecheck && npm test && npm run build`) and confirm every check passes cleanly

@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  backend:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: uv sync --extra dev
+
+      - name: Run pytest
+        run: uv run pytest
+
+  frontend:
+    name: Frontend Checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production PWA
+        run: npm run build
+
+  terraform:
+    name: Terraform Validate & Plan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -recursive -check infra/
+
+      - name: Validate infra/bootstrap (offline)
+        run: |
+          terraform -chdir=infra/bootstrap init -backend=false
+          terraform -chdir=infra/bootstrap validate
+
+      - name: Validate infra/main (offline)
+        run: |
+          terraform -chdir=infra/main init -backend=false
+          terraform -chdir=infra/main validate
+
+      - name: Configure AWS credentials (OIDC read-only plan role)
+        if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Set up uv and Python 3.12 for Lambda packaging
+        if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Package Python 3.12 Lambda artifact
+        if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+        run: |
+          (cd backend && uv sync --frozen --no-dev)
+          ./scripts/build_backend.sh
+
+      - name: Initialize remote Terraform state for prod plan
+        if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          terraform -chdir=infra/main init -reconfigure \
+            -backend-config="bucket=${TF_STATE_BUCKET}" \
+            -backend-config="key=wildlife-dex/prod/terraform.tfstate" \
+            -backend-config="region=us-east-1" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+
+      - name: Run read-only Terraform plan (prod)
+        if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
+        env:
+          GEMINI_API_KEY_SSM_PARAMETER_NAME: ${{ vars.GEMINI_API_KEY_SSM_PARAMETER_NAME }}
+          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+        run: |
+          TF_ARGS=(-no-color -var="environment=prod")
+          if [[ -n "${GEMINI_API_KEY_SSM_PARAMETER_NAME}" ]]; then
+            TF_ARGS+=(-var="gemini_api_key_ssm_parameter_name=${GEMINI_API_KEY_SSM_PARAMETER_NAME}")
+          fi
+          if [[ -n "${CUSTOM_DOMAIN_NAME}" ]]; then
+            TF_ARGS+=(-var="custom_domain_name=${CUSTOM_DOMAIN_NAME}")
+          fi
+          if [[ -n "${ACM_CERTIFICATE_ARN}" ]]; then
+            TF_ARGS+=(-var="acm_certificate_arn=${ACM_CERTIFICATE_ARN}")
+          fi
+          terraform -chdir=infra/main plan "${TF_ARGS[@]}"

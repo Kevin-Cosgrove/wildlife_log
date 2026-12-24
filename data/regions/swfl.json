@@ -1,0 +1,1232 @@
+{
+  "schema_version": "1.0",
+  "region_id": "swfl",
+  "display_name": "Southwest Florida",
+  "center_lat": 26.5629,
+  "center_lng": -81.9495,
+  "default_zoom": 9,
+  "bounds": {
+    "north": 27.65,
+    "south": 25.45,
+    "east": -80.85,
+    "west": -82.85
+  },
+  "is_active": true,
+  "species": [
+    {
+      "dex_number": 1,
+      "scientific_name": "centropomus-undecimalis",
+      "scientific_display_name": "Centropomus undecimalis",
+      "common_name": "Common Snook",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 2,
+      "scientific_name": "sciaenops-ocellatus",
+      "scientific_display_name": "Sciaenops ocellatus",
+      "common_name": "Red Drum",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 3,
+      "scientific_name": "cynoscion-nebulosus",
+      "scientific_display_name": "Cynoscion nebulosus",
+      "common_name": "Spotted Seatrout",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 4,
+      "scientific_name": "megalops-atlanticus",
+      "scientific_display_name": "Megalops atlanticus",
+      "common_name": "Atlantic Tarpon",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 5,
+      "scientific_name": "archosargus-probatocephalus",
+      "scientific_display_name": "Archosargus probatocephalus",
+      "common_name": "Sheepshead",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 6,
+      "scientific_name": "lutjanus-griseus",
+      "scientific_display_name": "Lutjanus griseus",
+      "common_name": "Mangrove Snapper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 7,
+      "scientific_name": "lutjanus-synagris",
+      "scientific_display_name": "Lutjanus synagris",
+      "common_name": "Lane Snapper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 8,
+      "scientific_name": "lutjanus-analis",
+      "scientific_display_name": "Lutjanus analis",
+      "common_name": "Mutton Snapper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 9,
+      "scientific_name": "ocyurus-chrysurus",
+      "scientific_display_name": "Ocyurus chrysurus",
+      "common_name": "Yellowtail Snapper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 10,
+      "scientific_name": "lutjanus-campechanus",
+      "scientific_display_name": "Lutjanus campechanus",
+      "common_name": "American Red Snapper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 11,
+      "scientific_name": "pogonias-cromis",
+      "scientific_display_name": "Pogonias cromis",
+      "common_name": "Black Drum",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 12,
+      "scientific_name": "caranx-hippos",
+      "scientific_display_name": "Caranx hippos",
+      "common_name": "Crevalle Jack",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 13,
+      "scientific_name": "trachinotus-carolinus",
+      "scientific_display_name": "Trachinotus carolinus",
+      "common_name": "Florida Pompano",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 14,
+      "scientific_name": "trachinotus-falcatus",
+      "scientific_display_name": "Trachinotus falcatus",
+      "common_name": "Permit",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 15,
+      "scientific_name": "elops-saurus",
+      "scientific_display_name": "Elops saurus",
+      "common_name": "Ladyfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 16,
+      "scientific_name": "paralichthys-albigutta",
+      "scientific_display_name": "Paralichthys albigutta",
+      "common_name": "Gulf Flounder",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 17,
+      "scientific_name": "scomberomorus-maculatus",
+      "scientific_display_name": "Scomberomorus maculatus",
+      "common_name": "Spanish Mackerel",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 18,
+      "scientific_name": "scomberomorus-cavalla",
+      "scientific_display_name": "Scomberomorus cavalla",
+      "common_name": "King Mackerel",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 19,
+      "scientific_name": "rachycentron-canadum",
+      "scientific_display_name": "Rachycentron canadum",
+      "common_name": "Cobia",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 20,
+      "scientific_name": "lobotes-surinamensis",
+      "scientific_display_name": "Lobotes surinamensis",
+      "common_name": "Tripletail",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 21,
+      "scientific_name": "mugil-cephalus",
+      "scientific_display_name": "Mugil cephalus",
+      "common_name": "Striped Mullet",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 22,
+      "scientific_name": "bagre-marinus",
+      "scientific_display_name": "Bagre marinus",
+      "common_name": "Gafftopsail Catfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 23,
+      "scientific_name": "ariopsis-felis",
+      "scientific_display_name": "Ariopsis felis",
+      "common_name": "Hardhead Catfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 24,
+      "scientific_name": "lagodon-rhomboides",
+      "scientific_display_name": "Lagodon rhomboides",
+      "common_name": "Pinfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 25,
+      "scientific_name": "mycteroperca-microlepis",
+      "scientific_display_name": "Mycteroperca microlepis",
+      "common_name": "Gag Grouper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 26,
+      "scientific_name": "epinephelus-morio",
+      "scientific_display_name": "Epinephelus morio",
+      "common_name": "Red Grouper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 27,
+      "scientific_name": "epinephelus-itajara",
+      "scientific_display_name": "Epinephelus itajara",
+      "common_name": "Atlantic Goliath Grouper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 28,
+      "scientific_name": "mycteroperca-bonaci",
+      "scientific_display_name": "Mycteroperca bonaci",
+      "common_name": "Black Grouper",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 29,
+      "scientific_name": "coryphaena-hippurus",
+      "scientific_display_name": "Coryphaena hippurus",
+      "common_name": "Mahi-Mahi",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 30,
+      "scientific_name": "thunnus-atlanticus",
+      "scientific_display_name": "Thunnus atlanticus",
+      "common_name": "Blackfin Tuna",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 31,
+      "scientific_name": "sphyraena-barracuda",
+      "scientific_display_name": "Sphyraena barracuda",
+      "common_name": "Great Barracuda",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 32,
+      "scientific_name": "lachnolaimus-maximus",
+      "scientific_display_name": "Lachnolaimus maximus",
+      "common_name": "Hogfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 33,
+      "scientific_name": "seriola-dumerili",
+      "scientific_display_name": "Seriola dumerili",
+      "common_name": "Greater Amberjack",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 34,
+      "scientific_name": "carcharhinus-limbatus",
+      "scientific_display_name": "Carcharhinus limbatus",
+      "common_name": "Blacktip Shark",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 35,
+      "scientific_name": "carcharhinus-leucas",
+      "scientific_display_name": "Carcharhinus leucas",
+      "common_name": "Bull Shark",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 36,
+      "scientific_name": "sphyrna-tiburo",
+      "scientific_display_name": "Sphyrna tiburo",
+      "common_name": "Bonnethead Shark",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 37,
+      "scientific_name": "ginglymostoma-cirratum",
+      "scientific_display_name": "Ginglymostoma cirratum",
+      "common_name": "Nurse Shark",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 38,
+      "scientific_name": "aetobatus-narinari",
+      "scientific_display_name": "Aetobatus narinari",
+      "common_name": "Spotted Eagle Ray",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 39,
+      "scientific_name": "hypanus-sabinus",
+      "scientific_display_name": "Hypanus sabinus",
+      "common_name": "Atlantic Stingray",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 40,
+      "scientific_name": "pterois-volitans",
+      "scientific_display_name": "Pterois volitans",
+      "common_name": "Red Lionfish",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 41,
+      "scientific_name": "micropterus-salmoides",
+      "scientific_display_name": "Micropterus salmoides",
+      "common_name": "Largemouth Bass",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 42,
+      "scientific_name": "lepisosteus-platyrhincus",
+      "scientific_display_name": "Lepisosteus platyrhincus",
+      "common_name": "Florida Gar",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 43,
+      "scientific_name": "cichla-ocellaris",
+      "scientific_display_name": "Cichla ocellaris",
+      "common_name": "Butterfly Peacock Bass",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 44,
+      "scientific_name": "mayaheros-urophthalmus",
+      "scientific_display_name": "Mayaheros urophthalmus",
+      "common_name": "Mayan Cichlid",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 45,
+      "scientific_name": "astronotus-ocellatus",
+      "scientific_display_name": "Astronotus ocellatus",
+      "common_name": "Oscar",
+      "category": "fish",
+      "habitat_type": "water",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 46,
+      "scientific_name": "alligator-mississippiensis",
+      "scientific_display_name": "Alligator mississippiensis",
+      "common_name": "American Alligator",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 47,
+      "scientific_name": "crocodylus-acutus",
+      "scientific_display_name": "Crocodylus acutus",
+      "common_name": "American Crocodile",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 48,
+      "scientific_name": "gopherus-polyphemus",
+      "scientific_display_name": "Gopherus polyphemus",
+      "common_name": "Gopher Tortoise",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 49,
+      "scientific_name": "chelonia-mydas",
+      "scientific_display_name": "Chelonia mydas",
+      "common_name": "Green Sea Turtle",
+      "category": "reptile_amphibian",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 50,
+      "scientific_name": "caretta-caretta",
+      "scientific_display_name": "Caretta caretta",
+      "common_name": "Loggerhead Sea Turtle",
+      "category": "reptile_amphibian",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 51,
+      "scientific_name": "apalone-ferox",
+      "scientific_display_name": "Apalone ferox",
+      "common_name": "Florida Softshell Turtle",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 52,
+      "scientific_name": "pseudemys-peninsularis",
+      "scientific_display_name": "Pseudemys peninsularis",
+      "common_name": "Peninsula Cooter",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 53,
+      "scientific_name": "terrapene-bauri",
+      "scientific_display_name": "Terrapene bauri",
+      "common_name": "Florida Box Turtle",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 54,
+      "scientific_name": "malaclemys-terrapin",
+      "scientific_display_name": "Malaclemys terrapin",
+      "common_name": "Diamondback Terrapin",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 55,
+      "scientific_name": "chelydra-serpentina",
+      "scientific_display_name": "Chelydra serpentina",
+      "common_name": "Common Snapping Turtle",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 56,
+      "scientific_name": "crotalus-adamanteus",
+      "scientific_display_name": "Crotalus adamanteus",
+      "common_name": "Eastern Diamondback Rattlesnake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 57,
+      "scientific_name": "agkistrodon-conanti",
+      "scientific_display_name": "Agkistrodon conanti",
+      "common_name": "Florida Cottonmouth",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 58,
+      "scientific_name": "sistrurus-miliarius",
+      "scientific_display_name": "Sistrurus miliarius",
+      "common_name": "Dusky Pygmy Rattlesnake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 59,
+      "scientific_name": "micrurus-fulvius",
+      "scientific_display_name": "Micrurus fulvius",
+      "common_name": "Eastern Coral Snake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 60,
+      "scientific_name": "drymarchon-couperi",
+      "scientific_display_name": "Drymarchon couperi",
+      "common_name": "Eastern Indigo Snake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 61,
+      "scientific_name": "coluber-constrictor",
+      "scientific_display_name": "Coluber constrictor",
+      "common_name": "Southern Black Racer",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 62,
+      "scientific_name": "pantherophis-guttatus",
+      "scientific_display_name": "Pantherophis guttatus",
+      "common_name": "Corn Snake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 63,
+      "scientific_name": "pantherophis-quadrivittatus",
+      "scientific_display_name": "Pantherophis quadrivittatus",
+      "common_name": "Eastern Rat Snake",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 64,
+      "scientific_name": "nerodia-fasciata",
+      "scientific_display_name": "Nerodia fasciata",
+      "common_name": "Banded Water Snake",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 65,
+      "scientific_name": "anolis-carolinensis",
+      "scientific_display_name": "Anolis carolinensis",
+      "common_name": "Green Anole",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 66,
+      "scientific_name": "anolis-sagrei",
+      "scientific_display_name": "Anolis sagrei",
+      "common_name": "Brown Anole",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 67,
+      "scientific_name": "iguana-iguana",
+      "scientific_display_name": "Iguana iguana",
+      "common_name": "Green Iguana",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 68,
+      "scientific_name": "ctenosaura-similis",
+      "scientific_display_name": "Ctenosaura similis",
+      "common_name": "Black Spiny-tailed Iguana",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 69,
+      "scientific_name": "python-bivittatus",
+      "scientific_display_name": "Python bivittatus",
+      "common_name": "Burmese Python",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 70,
+      "scientific_name": "varanus-niloticus",
+      "scientific_display_name": "Varanus niloticus",
+      "common_name": "Nile Monitor",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 71,
+      "scientific_name": "salvator-merianae",
+      "scientific_display_name": "Salvator merianae",
+      "common_name": "Argentine Black and White Tegu",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 72,
+      "scientific_name": "agama-picticauda",
+      "scientific_display_name": "Agama picticauda",
+      "common_name": "Peter's Rock Agama",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 73,
+      "scientific_name": "rhinella-marina",
+      "scientific_display_name": "Rhinella marina",
+      "common_name": "Cane Toad",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 74,
+      "scientific_name": "osteopilus-septentrionalis",
+      "scientific_display_name": "Osteopilus septentrionalis",
+      "common_name": "Cuban Treefrog",
+      "category": "reptile_amphibian",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 75,
+      "scientific_name": "hyla-cinerea",
+      "scientific_display_name": "Hyla cinerea",
+      "common_name": "Green Treefrog",
+      "category": "reptile_amphibian",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 76,
+      "scientific_name": "trichechus-manatus",
+      "scientific_display_name": "Trichechus manatus",
+      "common_name": "West Indian Manatee",
+      "category": "mammal",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 77,
+      "scientific_name": "tursiops-truncatus",
+      "scientific_display_name": "Tursiops truncatus",
+      "common_name": "Common Bottlenose Dolphin",
+      "category": "mammal",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 78,
+      "scientific_name": "puma-concolor-coryi",
+      "scientific_display_name": "Puma concolor coryi",
+      "common_name": "Florida Panther",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 79,
+      "scientific_name": "lynx-rufus",
+      "scientific_display_name": "Lynx rufus",
+      "common_name": "Bobcat",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 80,
+      "scientific_name": "ursus-americanus-floridanus",
+      "scientific_display_name": "Ursus americanus floridanus",
+      "common_name": "Florida Black Bear",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 81,
+      "scientific_name": "lontra-canadensis",
+      "scientific_display_name": "Lontra canadensis",
+      "common_name": "North American River Otter",
+      "category": "mammal",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 82,
+      "scientific_name": "procyon-lotor",
+      "scientific_display_name": "Procyon lotor",
+      "common_name": "Common Raccoon",
+      "category": "mammal",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 83,
+      "scientific_name": "didelphis-virginiana",
+      "scientific_display_name": "Didelphis virginiana",
+      "common_name": "Virginia Opossum",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 84,
+      "scientific_name": "dasypus-novemcinctus",
+      "scientific_display_name": "Dasypus novemcinctus",
+      "common_name": "Nine-banded Armadillo",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 85,
+      "scientific_name": "odocoileus-virginianus",
+      "scientific_display_name": "Odocoileus virginianus",
+      "common_name": "White-tailed Deer",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 86,
+      "scientific_name": "sylvilagus-palustris",
+      "scientific_display_name": "Sylvilagus palustris",
+      "common_name": "Marsh Rabbit",
+      "category": "mammal",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 87,
+      "scientific_name": "sylvilagus-floridanus",
+      "scientific_display_name": "Sylvilagus floridanus",
+      "common_name": "Eastern Cottontail",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 88,
+      "scientific_name": "sciurus-carolinensis",
+      "scientific_display_name": "Sciurus carolinensis",
+      "common_name": "Eastern Gray Squirrel",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 89,
+      "scientific_name": "sciurus-niger",
+      "scientific_display_name": "Sciurus niger",
+      "common_name": "Sherman's Fox Squirrel",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 90,
+      "scientific_name": "urocyon-cinereoargenteus",
+      "scientific_display_name": "Urocyon cinereoargenteus",
+      "common_name": "Gray Fox",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 91,
+      "scientific_name": "vulpes-vulpes",
+      "scientific_display_name": "Vulpes vulpes",
+      "common_name": "Red Fox",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 92,
+      "scientific_name": "canis-latrans",
+      "scientific_display_name": "Canis latrans",
+      "common_name": "Coyote",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 93,
+      "scientific_name": "sus-scrofa",
+      "scientific_display_name": "Sus scrofa",
+      "common_name": "Wild Boar",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 94,
+      "scientific_name": "mephitis-mephitis",
+      "scientific_display_name": "Mephitis mephitis",
+      "common_name": "Striped Skunk",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 95,
+      "scientific_name": "tadarida-brasiliensis",
+      "scientific_display_name": "Tadarida brasiliensis",
+      "common_name": "Brazilian Free-tailed Bat",
+      "category": "mammal",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 96,
+      "scientific_name": "platalea-ajaja",
+      "scientific_display_name": "Platalea ajaja",
+      "common_name": "Roseate Spoonbill",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 97,
+      "scientific_name": "ardea-herodias",
+      "scientific_display_name": "Ardea herodias",
+      "common_name": "Great Blue Heron",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 98,
+      "scientific_name": "ardea-alba",
+      "scientific_display_name": "Ardea alba",
+      "common_name": "Great Egret",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 99,
+      "scientific_name": "egretta-thula",
+      "scientific_display_name": "Egretta thula",
+      "common_name": "Snowy Egret",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 100,
+      "scientific_name": "egretta-caerulea",
+      "scientific_display_name": "Egretta caerulea",
+      "common_name": "Little Blue Heron",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 101,
+      "scientific_name": "egretta-tricolor",
+      "scientific_display_name": "Egretta tricolor",
+      "common_name": "Tricolored Heron",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 102,
+      "scientific_name": "egretta-rufescens",
+      "scientific_display_name": "Egretta rufescens",
+      "common_name": "Reddish Egret",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 103,
+      "scientific_name": "eudocimus-albus",
+      "scientific_display_name": "Eudocimus albus",
+      "common_name": "American White Ibis",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 104,
+      "scientific_name": "mycteria-americana",
+      "scientific_display_name": "Mycteria americana",
+      "common_name": "Wood Stork",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 105,
+      "scientific_name": "pandion-haliaetus",
+      "scientific_display_name": "Pandion haliaetus",
+      "common_name": "Osprey",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 106,
+      "scientific_name": "haliaeetus-leucocephalus",
+      "scientific_display_name": "Haliaeetus leucocephalus",
+      "common_name": "Bald Eagle",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 107,
+      "scientific_name": "pelecanus-occidentalis",
+      "scientific_display_name": "Pelecanus occidentalis",
+      "common_name": "Brown Pelican",
+      "category": "bird",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 108,
+      "scientific_name": "pelecanus-erythrorhynchos",
+      "scientific_display_name": "Pelecanus erythrorhynchos",
+      "common_name": "American White Pelican",
+      "category": "bird",
+      "habitat_type": "water",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 109,
+      "scientific_name": "anhinga-anhinga",
+      "scientific_display_name": "Anhinga anhinga",
+      "common_name": "Anhinga",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 110,
+      "scientific_name": "nannopterum-auritum",
+      "scientific_display_name": "Nannopterum auritum",
+      "common_name": "Double-crested Cormorant",
+      "category": "bird",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 111,
+      "scientific_name": "fregata-magnificens",
+      "scientific_display_name": "Fregata magnificens",
+      "common_name": "Magnificent Frigatebird",
+      "category": "bird",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 112,
+      "scientific_name": "rynchops-niger",
+      "scientific_display_name": "Rynchops niger",
+      "common_name": "Black Skimmer",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 113,
+      "scientific_name": "thalasseus-maximus",
+      "scientific_display_name": "Thalasseus maximus",
+      "common_name": "Royal Tern",
+      "category": "bird",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 114,
+      "scientific_name": "leucophaeus-atricilla",
+      "scientific_display_name": "Leucophaeus atricilla",
+      "common_name": "Laughing Gull",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 115,
+      "scientific_name": "antigone-canadensis",
+      "scientific_display_name": "Antigone canadensis",
+      "common_name": "Sandhill Crane",
+      "category": "bird",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 116,
+      "scientific_name": "athene-cunicularia",
+      "scientific_display_name": "Athene cunicularia",
+      "common_name": "Burrowing Owl",
+      "category": "bird",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 117,
+      "scientific_name": "elanoides-forficatus",
+      "scientific_display_name": "Elanoides forficatus",
+      "common_name": "Swallow-tailed Kite",
+      "category": "bird",
+      "habitat_type": "land",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 118,
+      "scientific_name": "buteo-lineatus",
+      "scientific_display_name": "Buteo lineatus",
+      "common_name": "Red-shouldered Hawk",
+      "category": "bird",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 119,
+      "scientific_name": "dryocopus-pileatus",
+      "scientific_display_name": "Dryocopus pileatus",
+      "common_name": "Pileated Woodpecker",
+      "category": "bird",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 120,
+      "scientific_name": "cairina-moschata",
+      "scientific_display_name": "Cairina moschata",
+      "common_name": "Muscovy Duck",
+      "category": "bird",
+      "habitat_type": "both",
+      "native_status": "invasive"
+    },
+    {
+      "dex_number": 121,
+      "scientific_name": "callinectes-sapidus",
+      "scientific_display_name": "Callinectes sapidus",
+      "common_name": "Atlantic Blue Crab",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 122,
+      "scientific_name": "menippe-mercenaria",
+      "scientific_display_name": "Menippe mercenaria",
+      "common_name": "Florida Stone Crab",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 123,
+      "scientific_name": "limulus-polyphemus",
+      "scientific_display_name": "Limulus polyphemus",
+      "common_name": "Atlantic Horseshoe Crab",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 124,
+      "scientific_name": "panulirus-argus",
+      "scientific_display_name": "Panulirus argus",
+      "common_name": "Caribbean Spiny Lobster",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 125,
+      "scientific_name": "farfantepenaeus-duorarum",
+      "scientific_display_name": "Farfantepenaeus duorarum",
+      "common_name": "Pink Shrimp",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 126,
+      "scientific_name": "ocypode-quadrata",
+      "scientific_display_name": "Ocypode quadrata",
+      "common_name": "Atlantic Ghost Crab",
+      "category": "invertebrate",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 127,
+      "scientific_name": "aratus-pisonii",
+      "scientific_display_name": "Aratus pisonii",
+      "common_name": "Mangrove Tree Crab",
+      "category": "invertebrate",
+      "habitat_type": "both",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 128,
+      "scientific_name": "strombus-alatus",
+      "scientific_display_name": "Strombus alatus",
+      "common_name": "Florida Fighting Conch",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 129,
+      "scientific_name": "sinistrofulgur-sinistrum",
+      "scientific_display_name": "Sinistrofulgur sinistrum",
+      "common_name": "Lightning Whelk",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 130,
+      "scientific_name": "aurelia-aurita",
+      "scientific_display_name": "Aurelia aurita",
+      "common_name": "Moon Jellyfish",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 131,
+      "scientific_name": "physalia-physalis",
+      "scientific_display_name": "Physalia physalis",
+      "common_name": "Portuguese Man o' War",
+      "category": "invertebrate",
+      "habitat_type": "water",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 132,
+      "scientific_name": "danaus-plexippus",
+      "scientific_display_name": "Danaus plexippus",
+      "common_name": "Monarch Butterfly",
+      "category": "invertebrate",
+      "habitat_type": "land",
+      "native_status": "migratory"
+    },
+    {
+      "dex_number": 133,
+      "scientific_name": "heliconius-charithonia",
+      "scientific_display_name": "Heliconius charithonia",
+      "common_name": "Zebra Longwing",
+      "category": "invertebrate",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 134,
+      "scientific_name": "trichonephila-clavipes",
+      "scientific_display_name": "Trichonephila clavipes",
+      "common_name": "Golden Silk Orb-weaver",
+      "category": "invertebrate",
+      "habitat_type": "land",
+      "native_status": "native"
+    },
+    {
+      "dex_number": 135,
+      "scientific_name": "romalea-microptera",
+      "scientific_display_name": "Romalea microptera",
+      "common_name": "Eastern Lubber Grasshopper",
+      "category": "invertebrate",
+      "habitat_type": "land",
+      "native_status": "native"
+    }
+  ]
+}
