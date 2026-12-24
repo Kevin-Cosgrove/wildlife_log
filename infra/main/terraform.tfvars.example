@@ -3,8 +3,13 @@ environment                       = "prod"
 aws_region                        = "us-east-1"
 gemini_api_key_ssm_parameter_name = "/schoolhouse-rock-prod/gemini-api-key"
 
-# Optional custom domain (leave commented to use default CloudFront HTTPS URL)
-# custom_domain_name  = "dex.example.com"
+# Optional custom domain with automated Route 53 DNS + ACM TLS (recommended)
+# Leave commented to use the default CloudFront HTTPS URL.
+# custom_domain_name = "wildlifedex.com"
+# route53_zone_id    = "Z0123456789ABCDEF"
+
+# Alternative: bring-your-own ACM certificate in us-east-1 (omit route53_zone_id)
+# custom_domain_name  = "wildlifedex.com"
 # acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/..."
 
 # Optional local dev CORS origins

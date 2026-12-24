@@ -34,7 +34,22 @@ locals {
   gemini_ssm_param_trimmed         = trimprefix(var.gemini_api_key_ssm_parameter_name, "/")
   gemini_api_key_ssm_parameter_arn = "arn:aws:ssm:${var.aws_region}:${local.account_id}:parameter/${local.gemini_ssm_param_trimmed}"
 
-  web_origin = var.custom_domain_name != null ? "https://${var.custom_domain_name}" : "https://${aws_cloudfront_distribution.web.domain_name}"
+  canonical_domain_name = var.custom_domain_name != null ? lower(var.custom_domain_name) : null
+  manage_route53_dns    = local.canonical_domain_name != null && var.route53_zone_id != null
+
+  cloudfront_aliases = (
+    local.manage_route53_dns
+    ? [local.canonical_domain_name, "www.${local.canonical_domain_name}"]
+    : (local.canonical_domain_name != null ? [local.canonical_domain_name] : [])
+  )
+
+  effective_acm_certificate_arn = (
+    local.manage_route53_dns
+    ? aws_acm_certificate_validation.web[0].certificate_arn
+    : var.acm_certificate_arn
+  )
+
+  web_origin = local.canonical_domain_name != null ? "https://${local.canonical_domain_name}" : "https://${aws_cloudfront_distribution.web.domain_name}"
 
   cors_allowed_origins = distinct(concat([local.web_origin], var.extra_cors_origins))
 }
