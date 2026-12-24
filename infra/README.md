@@ -29,6 +29,12 @@ Bootstrap OIDC variables (all have sensible defaults for this repository):
 - `github_repo` (default: `Kevin-Cosgrove/wildlife_log`) — GitHub repository authorized to assume the OIDC roles.
 - `github_environment` (default: `prod`) — GitHub Actions environment authorized to assume the deploy role.
 - `create_oidc_provider` (default: `false`) — leaves any pre-existing account-level `token.actions.githubusercontent.com` OIDC provider untouched (for example when shared with another stack in the same AWS account). Pass `-var="create_oidc_provider=true"` only when bootstrapping a fresh AWS account that does not yet have a GitHub Actions OIDC provider.
+- `route53_zone_id` (default: `null`) — optional Route 53 Public Hosted Zone ID (e.g., `Z0123456789ABCDEF`) created when you register a dedicated domain in Route 53 Domains. When set, attaches a zone-scoped DNS and tag-scoped ACM IAM policy (`wildlife-dex-github-deploy-dns`) to the `prod` deploy role without granting access to any other hosted zones in the AWS account:
+
+```bash
+cd infra/bootstrap
+terraform apply -var="route53_zone_id=Z0123456789ABCDEF"
+```
 
 Key bootstrap outputs:
 - `state_bucket_name` / `state_bucket_arn` — S3 bucket storing remote Terraform state and native S3 lockfiles.
@@ -52,7 +58,8 @@ Key variables:
 - `environment` (default: `prod`)
 - `aws_region` (default: `us-east-1`)
 - `gemini_api_key_ssm_parameter_name` (default: `/schoolhouse-rock-prod/gemini-api-key`) — referenced **read-only** via IAM ARN; Terraform never creates, reads, modifies, or destroys this parameter.
-- `custom_domain_name` / `acm_certificate_arn` (optional, `null` by default to use the CloudFront default HTTPS URL)
+- `custom_domain_name` / `route53_zone_id` (optional, `null` by default to use the CloudFront default HTTPS URL; when both are set, Terraform automates ACM TLS issuance, DNS validation, apex/`www` alias records, and canonical 301 redirection to `https://<custom_domain_name>`)
+- `acm_certificate_arn` (optional bring-your-own ACM certificate ARN in `us-east-1` when `custom_domain_name` is set without `route53_zone_id`)
 
 Verify the SSM parameter exists before deploying AI features:
 
@@ -77,6 +84,7 @@ Wildlife Dex uses keyless AWS OIDC authentication in GitHub Actions (no static A
    - Optional overrides (leave unset to use `infra/main/variables.tf` defaults):
      - `GEMINI_API_KEY_SSM_PARAMETER_NAME`
      - `CUSTOM_DOMAIN_NAME`
+     - `ROUTE53_ZONE_ID`
      - `ACM_CERTIFICATE_ARN`
 
 Keeping `AWS_DEPLOY_ROLE_ARN` scoped to the `prod` environment ensures pull-request jobs cannot access or assume the deployment role, while `TF_STATE_BUCKET` and `AWS_PLAN_ROLE_ARN` are available to pull-request Terraform plans.
@@ -111,7 +119,26 @@ This script:
 
 > **Note:** Regional catalog seeding (`scripts/seed_region.py`) remains an explicit operator CLI step and is not run automatically during deploys. If Lambda architecture is ever changed from `x86_64` to `arm64`, update the packaging step in both workflows accordingly.
 
-## 5. Invite Users
+## 5. Custom Domain Setup (Route 53 + ACM)
+
+Wildlife Dex supports a dedicated apex custom domain (for example `wildlifedex.com`) for the web PWA while keeping API Gateway on its behind-the-scenes HTTPS endpoint and leaving the Route 53 hosted zone out of Terraform's destroy lifecycle.
+
+1. **Register the domain in AWS Route 53** (AWS Console → Route 53 → Registered domains). AWS automatically creates a Public Hosted Zone for the domain. Copy its **Hosted Zone ID** (e.g., `Z0123456789ABCDEF`).
+2. **Grant zone-scoped DNS and ACM permissions to the GitHub deploy role (one-time local step):**
+   ```bash
+   cd infra/bootstrap
+   terraform apply -var="route53_zone_id=Z0123456789ABCDEF"
+   ```
+   This attaches `wildlife-dex-github-deploy-dns` scoped strictly to that single hosted zone ARN and Wildlife Dex-tagged ACM certificates, without touching any other hosted zones in the AWS account.
+3. **Configure deployment variables:**
+   - **GitHub Actions** (`Settings → Secrets and variables → Actions → Variables`): set `CUSTOM_DOMAIN_NAME` (e.g., `wildlifedex.com`, without `https://` or `www.`) and `ROUTE53_ZONE_ID` (`Z0123456789ABCDEF`). Leave `ACM_CERTIFICATE_ARN` unset.
+   - **Local deploys** (`infra/main/terraform.tfvars`): set `custom_domain_name` and `route53_zone_id` matching the same values.
+4. **Deploy:** Push to `main`, trigger the `Deploy Prod` workflow manually, or run `./scripts/deploy.sh prod`. Terraform reads the hosted zone, requests and DNS-validates a `us-east-1` ACM certificate for `<domain>` and `www.<domain>`, configures CloudFront aliases and a `cloudfront-js-2.0` viewer-request function that 301-redirects `www.<domain>` and `*.cloudfront.net` to `https://<domain>`, creates apex and `www` `A`/`AAAA` alias records, and updates API Gateway and S3 photo-upload CORS to `https://<domain>`.
+5. **Existing PWA user cutover:** Browser `localStorage` sessions and installed PWAs are tied to origin. After switching from `*.cloudfront.net` to your custom domain, any family member who previously installed the app from `*.cloudfront.net` should open `https://<domain>`, sign in once, and re-add the app to their phone's Home Screen.
+
+To roll back to the default `*.cloudfront.net` URL, unset `CUSTOM_DOMAIN_NAME` and `ROUTE53_ZONE_ID` and re-deploy; the Route 53 hosted zone remains intact.
+
+## 6. Invite Users
 
 The Cognito User Pool is invite-only (self-signup disabled). Invite a user by email:
 
@@ -119,9 +146,9 @@ The Cognito User Pool is invite-only (self-signup disabled). Invite a user by em
 ./scripts/invite_user.sh dad@example.com --env prod
 ```
 
-## 6. Teardown
+## 7. Teardown
 
-To remove all Wildlife Dex resources cleanly (without affecting `/schoolhouse-rock-prod/gemini-api-key` or any other AWS apps):
+To remove all Wildlife Dex resources cleanly (without affecting `/schoolhouse-rock-prod/gemini-api-key`, your Route 53 hosted zone, or any other AWS apps):
 
 ```bash
 cd infra/main

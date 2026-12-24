@@ -320,3 +320,59 @@ resource "aws_iam_role_policy" "github_deploy_scoped" {
     ]
   })
 }
+
+resource "aws_iam_role_policy" "github_deploy_dns" {
+  count = var.route53_zone_id != null ? 1 : 0
+
+  name = "${var.project_name}-github-deploy-dns"
+  role = aws_iam_role.github_deploy.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ManageWildlifeDexRoute53Records"
+        Effect = "Allow"
+        Action = [
+          "route53:GetHostedZone",
+          "route53:ListResourceRecordSets",
+          "route53:ChangeResourceRecordSets",
+          "route53:ListTagsForResource",
+        ]
+        Resource = [
+          "arn:aws:route53:::hostedzone/${var.route53_zone_id}",
+        ]
+      },
+      {
+        Sid      = "PollRoute53RecordChanges"
+        Effect   = "Allow"
+        Action   = ["route53:GetChange"]
+        Resource = ["arn:aws:route53:::change/*"]
+      },
+      {
+        Sid    = "RequestAndTagAcmCertificates"
+        Effect = "Allow"
+        Action = [
+          "acm:RequestCertificate",
+          "acm:AddTagsToCertificate",
+          "acm:ListTagsForCertificate",
+        ]
+        Resource = ["*"]
+      },
+      {
+        Sid    = "DeleteAndUntagWildlifeDexAcmCertificates"
+        Effect = "Allow"
+        Action = [
+          "acm:DeleteCertificate",
+          "acm:RemoveTagsFromCertificate",
+        ]
+        Resource = ["*"]
+        Condition = {
+          StringEquals = {
+            "aws:ResourceTag/Project" = var.project_name
+          }
+        }
+      }
+    ]
+  })
+}

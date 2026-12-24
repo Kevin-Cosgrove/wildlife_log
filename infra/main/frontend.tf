@@ -29,13 +29,68 @@ resource "aws_cloudfront_origin_access_control" "web" {
   signing_protocol                  = "sigv4"
 }
 
+resource "aws_cloudfront_function" "canonical_host" {
+  count = local.canonical_domain_name != null ? 1 : 0
+
+  name    = "${local.name_prefix}-canonical-host"
+  runtime = "cloudfront-js-2.0"
+  comment = "Redirect www and default CloudFront hosts to https://${local.canonical_domain_name}"
+  publish = true
+
+  code = <<-EOF
+    function serializeQuerystring(querystring) {
+      if (!querystring) {
+        return '';
+      }
+      var parts = [];
+      for (var key in querystring) {
+        var entry = querystring[key];
+        if (!entry) {
+          continue;
+        }
+        if (entry.multiValue && entry.multiValue.length > 0) {
+          for (var i = 0; i < entry.multiValue.length; i++) {
+            var mv = entry.multiValue[i].value;
+            parts.push(mv === '' ? key : key + '=' + mv);
+          }
+        } else if (entry.value !== undefined) {
+          parts.push(entry.value === '' ? key : key + '=' + entry.value);
+        }
+      }
+      return parts.length > 0 ? '?' + parts.join('&') : '';
+    }
+
+    function handler(event) {
+      var request = event.request;
+      var hostHeader = request.headers && request.headers.host;
+      var host = hostHeader && hostHeader.value ? hostHeader.value.toLowerCase() : '';
+      var canonicalHost = '${local.canonical_domain_name}';
+
+      if (host !== canonicalHost) {
+        var qs = serializeQuerystring(request.querystring);
+        return {
+          statusCode: 301,
+          statusDescription: 'Moved Permanently',
+          headers: {
+            location: {
+              value: 'https://' + canonicalHost + request.uri + qs
+            }
+          }
+        };
+      }
+
+      return request;
+    }
+  EOF
+}
+
 resource "aws_cloudfront_distribution" "web" {
   enabled             = true
   is_ipv6_enabled     = true
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
   comment             = "${local.name_prefix} Coastal Field-Dex PWA"
-  aliases             = var.custom_domain_name != null ? [var.custom_domain_name] : []
+  aliases             = local.cloudfront_aliases
 
   origin {
     domain_name              = aws_s3_bucket.web.bucket_regional_domain_name
@@ -52,6 +107,15 @@ resource "aws_cloudfront_distribution" "web" {
 
     # AWS Managed CachingOptimized policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+    dynamic "function_association" {
+      for_each = local.canonical_domain_name != null ? [1] : []
+
+      content {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.canonical_host[0].arn
+      }
+    }
   }
 
   # SPA deep-link fallback so client-side routes resolve cleanly
@@ -76,10 +140,27 @@ resource "aws_cloudfront_distribution" "web" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = var.custom_domain_name == null
-    acm_certificate_arn            = var.custom_domain_name != null ? var.acm_certificate_arn : null
-    ssl_support_method             = var.custom_domain_name != null ? "sni-only" : null
-    minimum_protocol_version       = var.custom_domain_name != null ? "TLSv1.2_2021" : "TLSv1"
+    cloudfront_default_certificate = local.canonical_domain_name == null
+    acm_certificate_arn            = local.canonical_domain_name != null ? local.effective_acm_certificate_arn : null
+    ssl_support_method             = local.canonical_domain_name != null ? "sni-only" : null
+    minimum_protocol_version       = local.canonical_domain_name != null ? "TLSv1.2_2021" : "TLSv1"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.custom_domain_name == null || (var.route53_zone_id != null) != (var.acm_certificate_arn != null)
+      error_message = "When custom_domain_name is set, provide exactly one of route53_zone_id (automated Route 53 + ACM) or acm_certificate_arn (bring-your-own ACM certificate)."
+    }
+
+    precondition {
+      condition     = var.route53_zone_id == null || var.custom_domain_name != null
+      error_message = "route53_zone_id requires custom_domain_name to be set."
+    }
+
+    precondition {
+      condition     = var.acm_certificate_arn == null || var.custom_domain_name != null
+      error_message = "acm_certificate_arn requires custom_domain_name to be set."
+    }
   }
 }
 

@@ -23,13 +23,34 @@ variable "gemini_api_key_ssm_parameter_name" {
 }
 
 variable "custom_domain_name" {
-  description = "Optional custom domain name for CloudFront (e.g., dex.example.com). Leave null to use the default CloudFront HTTPS domain."
+  description = "Optional apex custom domain name for CloudFront (e.g., wildlifedex.com). Leave null to use the default CloudFront HTTPS domain."
   type        = string
   default     = null
+
+  validation {
+    condition = var.custom_domain_name == null ? true : (
+      !startswith(lower(var.custom_domain_name), "www.") &&
+      !strcontains(var.custom_domain_name, "://") &&
+      !strcontains(var.custom_domain_name, "/") &&
+      can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", lower(var.custom_domain_name)))
+    )
+    error_message = "custom_domain_name must be a bare apex domain name without scheme, path, or leading 'www.' (for example wildlifedex.com)."
+  }
+}
+
+variable "route53_zone_id" {
+  description = "Optional pre-existing Route 53 Public Hosted Zone ID for custom_domain_name. When set with custom_domain_name, Terraform automates ACM TLS certificate issuance, DNS validation, and apex/www Route 53 alias records."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.route53_zone_id == null || can(regex("^Z[A-Z0-9]+$", var.route53_zone_id))
+    error_message = "route53_zone_id must be a valid Route 53 hosted zone ID starting with 'Z' followed by uppercase alphanumeric characters (for example Z0123456789ABCDEF)."
+  }
 }
 
 variable "acm_certificate_arn" {
-  description = "ACM certificate ARN in us-east-1 required when custom_domain_name is set."
+  description = "Optional pre-existing ACM certificate ARN in us-east-1 for bring-your-own-certificate mode when custom_domain_name is set without route53_zone_id."
   type        = string
   default     = null
 }

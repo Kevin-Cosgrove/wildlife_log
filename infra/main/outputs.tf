@@ -28,6 +28,11 @@ output "web_url" {
   value       = local.web_origin
 }
 
+output "acm_certificate_arn" {
+  description = "Active ACM certificate ARN attached to CloudFront, or null when using the default CloudFront certificate."
+  value       = local.canonical_domain_name != null ? local.effective_acm_certificate_arn : null
+}
+
 output "photos_bucket_name" {
   description = "Private S3 bucket storing wildlife sighting photos."
   value       = aws_s3_bucket.photos.id

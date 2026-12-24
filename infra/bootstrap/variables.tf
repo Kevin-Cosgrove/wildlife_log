@@ -33,3 +33,14 @@ variable "create_oidc_provider" {
   type        = bool
   default     = false
 }
+
+variable "route53_zone_id" {
+  description = "Optional Route 53 Public Hosted Zone ID dedicated to Wildlife Dex. When set, grants the prod GitHub Actions deploy role zone-scoped DNS record management and project-scoped ACM certificate lifecycle permissions."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.route53_zone_id == null || can(regex("^Z[A-Z0-9]+$", var.route53_zone_id))
+    error_message = "route53_zone_id must be a valid Route 53 hosted zone ID starting with 'Z' followed by uppercase alphanumeric characters (for example Z0123456789ABCDEF)."
+  }
+}
