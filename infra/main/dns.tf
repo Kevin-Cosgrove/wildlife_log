@@ -1,16 +1,11 @@
 # ---------------------------------------------------------------------------
 # Automated Route 53 DNS and us-east-1 ACM TLS certificate (optional)
 # Enabled when both custom_domain_name and route53_zone_id are configured.
-# The Route 53 public hosted zone is referenced read-only so terraform destroy
-# never removes the hosted zone or breaks registrar nameserver delegation.
+# Records reference var.route53_zone_id directly (without data.aws_route53_zone,
+# which calls account-wide route53:ListHostedZones) so the deploy role stays
+# strictly scoped to the single hosted zone ARN and terraform destroy never
+# removes the hosted zone or breaks registrar nameserver delegation.
 # ---------------------------------------------------------------------------
-
-data "aws_route53_zone" "web" {
-  count = local.manage_route53_dns ? 1 : 0
-
-  zone_id      = var.route53_zone_id
-  private_zone = false
-}
 
 resource "aws_acm_certificate" "web" {
   count = local.manage_route53_dns ? 1 : 0
@@ -43,7 +38,7 @@ resource "aws_route53_record" "acm_validation" {
   records         = [local.acm_validation_options_by_domain[each.key].resource_record_value]
   ttl             = 60
   type            = local.acm_validation_options_by_domain[each.key].resource_record_type
-  zone_id         = data.aws_route53_zone.web[0].zone_id
+  zone_id         = var.route53_zone_id
 }
 
 resource "aws_acm_certificate_validation" "web" {
@@ -65,7 +60,7 @@ locals {
 resource "aws_route53_record" "web_alias" {
   for_each = local.route53_web_alias_records
 
-  zone_id = data.aws_route53_zone.web[0].zone_id
+  zone_id = var.route53_zone_id
   name    = each.value.name
   type    = each.value.type
 
