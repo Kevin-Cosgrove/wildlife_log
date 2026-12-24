@@ -7,7 +7,6 @@ import {
   Compass,
   Image as ImageIcon,
   Loader2,
-  MapPin,
   PenLine,
   RefreshCw,
   Sparkles,
@@ -15,6 +14,12 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { DEFAULT_REGION_ID } from '../dex/hooks';
 import { CATEGORY_SHORT_LABELS, formatDexNumber } from '../dex/labels';
+import {
+  LocationPicker,
+  type GeolocationProvider,
+  type LocationSource,
+  type SightingCoords,
+} from '../map/LocationPicker';
 import { UnlockReveal } from '../species/UnlockReveal';
 import {
   createSighting,
@@ -73,6 +78,7 @@ export interface LogSightingPageProps {
   regionId?: string;
   regionDisplayName?: string;
   services?: LogSightingServiceDeps;
+  geolocationProvider?: GeolocationProvider | null;
   onSightingSaved?: (result: CreateSightingResponse) => void;
   onViewSpecies?: (regionId: string, scientificName: string) => void;
 }
@@ -83,6 +89,7 @@ export function LogSightingPage({
   regionId = DEFAULT_REGION_ID,
   regionDisplayName = 'Southwest Florida',
   services,
+  geolocationProvider,
   onSightingSaved,
   onViewSpecies,
 }: LogSightingPageProps = {}) {
@@ -106,6 +113,9 @@ export function LogSightingPage({
   // Editable sighting fields
   const [observedAtLocal, setObservedAtLocal] = useState<string>('');
   const [locationLabel, setLocationLabel] = useState<string>('');
+  const [pickedCoords, setPickedCoords] = useState<SightingCoords>({ lat: null, lng: null });
+  const [locationSource, setLocationSource] = useState<LocationSource>('none');
+  const [locationError, setLocationError] = useState<boolean>(false);
   const [notes, setNotes] = useState<string>('');
 
   const [saving, setSaving] = useState<boolean>(false);
@@ -129,6 +139,9 @@ export function LogSightingPage({
     setManualSpeciesInput('');
     setObservedAtLocal('');
     setLocationLabel('');
+    setPickedCoords({ lat: null, lng: null });
+    setLocationSource('none');
+    setLocationError(false);
     setNotes('');
     setSaving(false);
     setSavedResult(null);
@@ -151,6 +164,14 @@ export function LogSightingPage({
       const prepared = await prepareFn(file);
       setPreparedPhoto(prepared);
       setObservedAtLocal(toDateTimeLocalValue(prepared.metadata.observedAt));
+      const hasExtractedGps =
+        prepared.metadata.lat !== null && prepared.metadata.lng !== null;
+      setPickedCoords({
+        lat: hasExtractedGps ? prepared.metadata.lat : null,
+        lng: hasExtractedGps ? prepared.metadata.lng : null,
+      });
+      setLocationSource(hasExtractedGps ? 'exif' : 'none');
+      setLocationError(false);
 
       setStatusLabel('Preparing secure upload…');
       setUploadProgress(15);
@@ -201,6 +222,11 @@ export function LogSightingPage({
       return;
     }
 
+    if (locationError) {
+      setErrorMessage('Fix the latitude and longitude coordinates or leave both blank.');
+      return;
+    }
+
     setSaving(true);
     setErrorMessage(null);
 
@@ -213,8 +239,8 @@ export function LogSightingPage({
       upload_key: identifyResult.upload_key,
       observed_at: observedAtIso,
       location_label: locationLabel.trim() || null,
-      lat: preparedPhoto.metadata.lat,
-      lng: preparedPhoto.metadata.lng,
+      lat: pickedCoords.lat,
+      lng: pickedCoords.lng,
       notes: notes.trim(),
     };
 
@@ -440,13 +466,6 @@ export function LogSightingPage({
                     ? 'Capture date loaded from photo EXIF'
                     : 'Using current date (no photo EXIF date)'}
                 </span>
-                {preparedPhoto.metadata.lat !== null && preparedPhoto.metadata.lng !== null && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-mangrove-light px-2.5 py-0.5 text-mangrove">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                    Private GPS captured ({preparedPhoto.metadata.lat.toFixed(4)},{' '}
-                    {preparedPhoto.metadata.lng.toFixed(4)})
-                  </span>
-                )}
               </div>
             </div>
           </section>
@@ -617,6 +636,20 @@ export function LogSightingPage({
               </div>
             </div>
 
+            <LocationPicker
+              regionId={regionId}
+              value={pickedCoords}
+              source={locationSource}
+              emptyLabel="No GPS found in photo (optional)"
+              idPrefix="confirm-pin"
+              geolocationProvider={geolocationProvider}
+              onValidationChange={setLocationError}
+              onChange={(next, nextSource) => {
+                setPickedCoords(next);
+                setLocationSource(nextSource);
+              }}
+            />
+
             <div>
               <label
                 htmlFor="sighting-notes"
@@ -637,7 +670,7 @@ export function LogSightingPage({
 
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || locationError}
               className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-mangrove px-5 py-3 text-base font-extrabold text-white shadow-sm transition hover:bg-gulf-deep disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (

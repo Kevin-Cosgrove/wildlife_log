@@ -95,19 +95,54 @@ function isValidLatLng(lat: unknown, lng: unknown): lat is number {
   );
 }
 
+export async function parseExifWithGpsFallback(
+  file: Blob,
+  parseFn: (blob: Blob) => Promise<RawExifData | null | undefined>,
+  gpsFn: (blob: Blob) => Promise<{ latitude?: number | null; longitude?: number | null } | null | undefined>,
+): Promise<RawExifData | null | undefined> {
+  let parsed: RawExifData | null | undefined = null;
+  try {
+    parsed = await parseFn(file);
+  } catch {
+    parsed = null;
+  }
+
+  // Best-effort secondary GPS extraction when parse() omits valid coordinates.
+  if (!isValidLatLng(parsed?.latitude, parsed?.longitude)) {
+    try {
+      const gps = await gpsFn(file);
+      if (isValidLatLng(gps?.latitude, gps?.longitude)) {
+        return {
+          ...(parsed ?? {}),
+          latitude: gps.latitude,
+          longitude: gps.longitude,
+        };
+      }
+    } catch {
+      // Missing or unsupported GPS blocks must never fail upload.
+    }
+  }
+
+  return parsed;
+}
+
 async function defaultExifParser(file: Blob): Promise<RawExifData | null | undefined> {
-  const parsed = await exifr.parse(file, {
-    gps: true,
-    pick: [
-      'DateTimeOriginal',
-      'CreateDate',
-      'GPSLatitude',
-      'GPSLatitudeRef',
-      'GPSLongitude',
-      'GPSLongitudeRef',
-    ],
-  });
-  return parsed as RawExifData | null | undefined;
+  return parseExifWithGpsFallback(
+    file,
+    (blob) =>
+      exifr.parse(blob, {
+        gps: true,
+        pick: [
+          'DateTimeOriginal',
+          'CreateDate',
+          'GPSLatitude',
+          'GPSLatitudeRef',
+          'GPSLongitude',
+          'GPSLongitudeRef',
+        ],
+      }) as Promise<RawExifData | null | undefined>,
+    (blob) => exifr.gps(blob),
+  );
 }
 
 export async function extractPhotoExifMetadata(

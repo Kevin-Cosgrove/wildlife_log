@@ -25,6 +25,12 @@ import {
   NATIVE_STATUS_LABELS,
   formatDexNumber,
 } from '../dex/labels';
+import {
+  LocationPicker,
+  type GeolocationProvider,
+  type LocationSource,
+  type SightingCoords,
+} from '../map/LocationPicker';
 import type { SightingRecord } from '../upload/types';
 import {
   deleteSighting,
@@ -86,6 +92,7 @@ export interface SpeciesDetailPageProps {
   regionId?: string;
   scientificName?: string;
   services?: SpeciesDetailServiceDeps;
+  geolocationProvider?: GeolocationProvider | null;
   onBack?: () => void;
   onRelocked?: () => void;
 }
@@ -94,6 +101,7 @@ export function SpeciesDetailPage({
   regionId: propRegionId,
   scientificName: propScientificName,
   services,
+  geolocationProvider,
   onBack,
   onRelocked,
 }: SpeciesDetailPageProps = {}) {
@@ -119,6 +127,9 @@ export function SpeciesDetailPage({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDateLocal, setEditDateLocal] = useState<string>('');
   const [editLocation, setEditLocation] = useState<string>('');
+  const [editCoords, setEditCoords] = useState<SightingCoords>({ lat: null, lng: null });
+  const [editLocationSource, setEditLocationSource] = useState<LocationSource>('none');
+  const [editLocationError, setEditLocationError] = useState<boolean>(false);
   const [editNotes, setEditNotes] = useState<string>('');
   const [busySightingId, setBusySightingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -158,16 +169,27 @@ export function SpeciesDetailPage({
   };
 
   const startEdit = (sighting: SightingRecord) => {
+    const hasCoords =
+      typeof sighting.lat === 'number' &&
+      Number.isFinite(sighting.lat) &&
+      typeof sighting.lng === 'number' &&
+      Number.isFinite(sighting.lng);
     setEditingId(sighting.sighting_id);
     setEditDateLocal(toDateTimeLocal(sighting.observed_at));
     setEditLocation(sighting.location_label ?? '');
+    setEditCoords({
+      lat: hasCoords ? sighting.lat : null,
+      lng: hasCoords ? sighting.lng : null,
+    });
+    setEditLocationSource(hasCoords ? 'manual' : 'none');
+    setEditLocationError(false);
     setEditNotes(sighting.notes ?? '');
     setConfirmDeleteId(null);
     setErrorMessage(null);
   };
 
   const handleSaveEdit = async (sightingId: string, originalObservedAt: string) => {
-    if (!user?.token) return;
+    if (!user?.token || editLocationError) return;
     setBusySightingId(sightingId);
     setErrorMessage(null);
 
@@ -183,6 +205,8 @@ export function SpeciesDetailPage({
         {
           observed_at: observedAtIso,
           location_label: editLocation.trim() || null,
+          lat: editCoords.lat,
+          lng: editCoords.lng,
           notes: editNotes.trim(),
         },
         user.token,
@@ -632,6 +656,20 @@ export function SpeciesDetailPage({
                           </div>
                         </div>
 
+                        <LocationPicker
+                          regionId={regionId}
+                          value={editCoords}
+                          source={editLocationSource}
+                          emptyLabel="No map pin set (optional)"
+                          idPrefix={`edit-pin-${sighting.sighting_id}`}
+                          geolocationProvider={geolocationProvider}
+                          onValidationChange={setEditLocationError}
+                          onChange={(next, nextSource) => {
+                            setEditCoords(next);
+                            setEditLocationSource(nextSource);
+                          }}
+                        />
+
                         <div>
                           <label
                             htmlFor={`edit-notes-${sighting.sighting_id}`}
@@ -651,7 +689,7 @@ export function SpeciesDetailPage({
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isBusy || editLocationError}
                             onClick={() =>
                               void handleSaveEdit(sighting.sighting_id, sighting.observed_at)
                             }
@@ -680,6 +718,23 @@ export function SpeciesDetailPage({
                               <span className="inline-flex items-center gap-1">
                                 <MapPin className="h-3.5 w-3.5 text-mangrove" aria-hidden="true" />
                                 <span>{sighting.location_label}</span>
+                              </span>
+                            )}
+                            {typeof sighting.lat === 'number' && typeof sighting.lng === 'number' ? (
+                              <span
+                                data-testid={`sighting-pin-badge-${sighting.sighting_id}`}
+                                className="inline-flex items-center gap-1 rounded-full bg-mangrove-light px-2 py-0.5 text-[11px] font-extrabold text-mangrove"
+                              >
+                                <MapPin className="h-3 w-3" aria-hidden="true" />
+                                <span>Pinned</span>
+                              </span>
+                            ) : (
+                              <span
+                                data-testid={`sighting-pin-badge-${sighting.sighting_id}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-border-coastal bg-sand px-2 py-0.5 text-[11px] font-bold text-ink-muted"
+                              >
+                                <MapPin className="h-3 w-3" aria-hidden="true" />
+                                <span>No pin</span>
                               </span>
                             )}
                           </div>

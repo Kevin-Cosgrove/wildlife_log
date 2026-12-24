@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../auth/AuthContext';
 import type { AuthClient } from '../../lib/cognito';
+import type { GeolocationProvider } from '../map/LocationPicker';
 import { LogSightingPage, type LogSightingServiceDeps } from './LogSightingPage';
 import type { PreparedPhoto } from './photoPrep';
 import type { CreateSightingResponse, IdentifyResponse } from './types';
@@ -158,7 +159,10 @@ function makeSavedResponse(
   };
 }
 
-async function renderUploadPage(services: LogSightingServiceDeps) {
+async function renderUploadPage(
+  services: LogSightingServiceDeps,
+  geolocationProvider?: GeolocationProvider | null,
+) {
   const verifySession = vi.fn().mockResolvedValue({
     user_id: 'user-1',
     email: 'angler@example.com',
@@ -166,7 +170,7 @@ async function renderUploadPage(services: LogSightingServiceDeps) {
 
   render(
     <AuthProvider authClient={createSignedInClient()} verifySession={verifySession}>
-      <LogSightingPage services={services} />
+      <LogSightingPage services={services} geolocationProvider={geolocationProvider} />
     </AuthProvider>,
   );
 
@@ -322,5 +326,114 @@ describe('LogSightingPage', () => {
     // Clicking Try Another Photo returns to the picker
     await user.click(screen.getByRole('button', { name: /Try Another Photo/i }));
     expect(screen.getByRole('button', { name: /Take Photo/i })).toBeInTheDocument();
+  });
+
+  it('shows missing-GPS status and lets the user set current location before confirming', async () => {
+    const user = userEvent.setup();
+    const submitSighting = vi
+      .fn()
+      .mockResolvedValue(
+        makeSavedResponse('Banded Water Snake', 'nerodia-fasciata', 'Nerodia fasciata'),
+      );
+    const geoProvider: GeolocationProvider = {
+      getCurrentPosition: vi.fn((success) => {
+        success({
+          coords: { latitude: 26.512345, longitude: -81.987654 },
+        } as GeolocationPosition);
+      }),
+    };
+
+    await renderUploadPage(
+      {
+        preparePhoto: vi.fn().mockResolvedValue({
+          ...PREPARED_PHOTO,
+          metadata: {
+            ...PREPARED_PHOTO.metadata,
+            lat: null,
+            lng: null,
+          },
+        }),
+        presignUpload: vi.fn().mockResolvedValue({
+          upload_url: 'https://s3.example.com/put',
+          upload_key: 'tmp/user-1/snake.jpg',
+          content_type: 'image/jpeg',
+          expires_in: 300,
+          max_bytes: 10_000_000,
+        }),
+        uploadToS3: vi.fn().mockResolvedValue(undefined),
+        identifyPhoto: vi.fn().mockResolvedValue(SNAKE_IDENTIFY_RESPONSE),
+        submitSighting,
+      },
+      geoProvider,
+    );
+
+    const input = await screen.findByLabelText(/Choose photo from camera roll/i);
+    await user.upload(input, new File(['img'], 'stripped.jpg', { type: 'image/jpeg' }));
+
+    expect(await screen.findByTestId('location-picker-status')).toHaveTextContent(
+      /No GPS found in photo/i,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Use Current Location/i }));
+    expect(screen.getByTestId('location-picker-status')).toHaveTextContent(
+      /from current location/i,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Confirm & Log Sighting/i }));
+
+    await waitFor(() => {
+      expect(submitSighting).toHaveBeenCalledWith(
+        'swfl',
+        expect.objectContaining({
+          lat: 26.512345,
+          lng: -81.987654,
+        }),
+        'jwt-token',
+      );
+    });
+  });
+
+  it('allows clearing extracted EXIF coordinates before saving', async () => {
+    const user = userEvent.setup();
+    const submitSighting = vi
+      .fn()
+      .mockResolvedValue(
+        makeSavedResponse('Banded Water Snake', 'nerodia-fasciata', 'Nerodia fasciata'),
+      );
+
+    await renderUploadPage({
+      preparePhoto: vi.fn().mockResolvedValue(PREPARED_PHOTO),
+      presignUpload: vi.fn().mockResolvedValue({
+        upload_url: 'https://s3.example.com/put',
+        upload_key: 'tmp/user-1/snake.jpg',
+        content_type: 'image/jpeg',
+        expires_in: 300,
+        max_bytes: 10_000_000,
+      }),
+      uploadToS3: vi.fn().mockResolvedValue(undefined),
+      identifyPhoto: vi.fn().mockResolvedValue(SNAKE_IDENTIFY_RESPONSE),
+      submitSighting,
+    });
+
+    const input = await screen.findByLabelText(/Choose photo from camera roll/i);
+    await user.upload(input, new File(['img'], 'snake.jpg', { type: 'image/jpeg' }));
+
+    expect(await screen.findByTestId('location-picker-status')).toHaveTextContent(
+      /from photo EXIF/i,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Clear Pin/i }));
+    await user.click(screen.getByRole('button', { name: /Confirm & Log Sighting/i }));
+
+    await waitFor(() => {
+      expect(submitSighting).toHaveBeenCalledWith(
+        'swfl',
+        expect.objectContaining({
+          lat: null,
+          lng: null,
+        }),
+        'jwt-token',
+      );
+    });
   });
 });
