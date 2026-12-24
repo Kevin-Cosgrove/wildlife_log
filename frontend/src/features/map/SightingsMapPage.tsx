@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Compass, MapPin, RefreshCw } from 'lucide-react';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import { MapContainer } from 'react-leaflet';
 import { useAuth } from '../auth/AuthContext';
 import { DEFAULT_REGION_ID, useRegions } from '../dex/hooks';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '../dex/labels';
 import type { CategoryFilter, HabitatFilter, RegionsResponse } from '../dex/types';
+import { BundledBaseMapLayer } from './BundledBaseMapLayer';
 import { ClusteredSightingsLayer } from './ClusteredSightingsLayer';
 import { MapFilterBar } from './MapFilterBar';
 import { SelectedSightingSheet } from './SelectedSightingSheet';
@@ -12,8 +13,8 @@ import { fetchSightingsMap } from './api';
 import { extractUnlockedSpeciesOptions, filterMapSightings } from './filtering';
 import {
   CATEGORY_MARKER_STYLES,
-  MAP_TILE_ATTRIBUTION,
-  MAP_TILE_URL,
+  MAP_MAX_ZOOM,
+  MAP_MIN_ZOOM,
   resolveRegionViewport,
 } from './mapConfig';
 import type { MapSighting, SightingsMapResponse } from './types';
@@ -256,10 +257,16 @@ export function SightingsMapPage({
           <MapContainer
             center={[viewport.centerLat, viewport.centerLng]}
             zoom={viewport.zoom}
+            minZoom={MAP_MIN_ZOOM}
+            maxZoom={MAP_MAX_ZOOM}
             scrollWheelZoom={true}
             className="h-full w-full z-0"
           >
-            <TileLayer url={MAP_TILE_URL} attribution={MAP_TILE_ATTRIBUTION} maxZoom={19} />
+            <BundledBaseMapLayer
+              regionId={selectedRegionId}
+              region={activeRegion}
+              viewport={viewport}
+            />
             <ClusteredSightingsLayer
               sightings={filteredSightings}
               selectedSightingId={selectedSightingId}
