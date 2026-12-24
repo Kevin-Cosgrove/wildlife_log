@@ -1,15 +1,71 @@
+import type { GeoJsonObject } from 'geojson';
 import type { RegionMetadata, WildlifeCategory } from '../dex/types';
+import swflBasemapJson from './data/swfl-basemap.json';
 import type { MapViewport } from './types';
 
-/**
- * CartoDB Voyager raster tiles (high-contrast coastal water/land rendering, no API key required).
- * Isolated in a single constant so the tile provider can be swapped effortlessly if needed.
- */
-export const MAP_TILE_URL =
-  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+/** Zoom bounds tailored for self-contained regional vector geometry (no street-level tiles). */
+export const MAP_MIN_ZOOM = 7;
+export const MAP_MAX_ZOOM = 13;
 
-export const MAP_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+/** Public-domain data provenance notice rendered in Leaflet's attribution control. */
+export const MAP_DATA_ATTRIBUTION =
+  'Coastline: US Census Bureau Cartographic Boundary (public domain)';
+
+/** High-contrast Coastal Field-Dex palette for offline bundled basemap layers. */
+export const BASEMAP_PALETTE = {
+  ocean: '#cfe6f0',
+  land: '#e8efe9',
+  landCore: '#e3ede5',
+  shoreline: '#4a7c8c',
+  water: '#cfe6f0',
+  boundary: '#8ca6ad',
+  graticule: '#135a78',
+  fallbackBounds: '#135a78',
+} as const;
+
+export interface MapLandmark {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  kind: 'city' | 'island' | 'water';
+}
+
+export interface RegionBaseMapConfig {
+  regionId: string;
+  geoJson: GeoJsonObject;
+  landmarks: readonly MapLandmark[];
+  attribution: string;
+}
+
+export const SWFL_LANDMARKS: readonly MapLandmark[] = [
+  { id: 'fort-myers', label: 'Fort Myers', lat: 26.6406, lng: -81.8723, kind: 'city' },
+  { id: 'cape-coral', label: 'Cape Coral', lat: 26.5629, lng: -81.9495, kind: 'city' },
+  { id: 'punta-gorda', label: 'Punta Gorda', lat: 26.9298, lng: -82.0454, kind: 'city' },
+  { id: 'naples', label: 'Naples', lat: 26.142, lng: -81.7948, kind: 'city' },
+  { id: 'pine-island', label: 'Pine Island', lat: 26.625, lng: -82.125, kind: 'island' },
+  { id: 'sanibel', label: 'Sanibel Island', lat: 26.445, lng: -82.085, kind: 'island' },
+  { id: 'captiva', label: 'Captiva', lat: 26.525, lng: -82.192, kind: 'island' },
+  { id: 'marco-island', label: 'Marco Island', lat: 25.9412, lng: -81.7184, kind: 'island' },
+  { id: 'gasparilla', label: 'Gasparilla Island', lat: 26.753, lng: -82.263, kind: 'island' },
+  { id: 'charlotte-harbor', label: 'Charlotte Harbor', lat: 26.82, lng: -82.13, kind: 'water' },
+  { id: 'pine-island-sound', label: 'Pine Island Sound', lat: 26.59, lng: -82.19, kind: 'water' },
+  { id: 'estero-bay', label: 'Estero Bay', lat: 26.41, lng: -81.86, kind: 'water' },
+  { id: 'gulf-of-mexico', label: 'Gulf of Mexico', lat: 26.4, lng: -82.58, kind: 'water' },
+];
+
+/**
+ * Registry mapping region_id to self-contained bundled vector basemap geometry.
+ * Regions without an entry fall back to a coastal graticule and bounding outline.
+ */
+export const REGION_BASEMAPS: Record<string, RegionBaseMapConfig> = {
+  swfl: {
+    regionId: 'swfl',
+    geoJson: swflBasemapJson as unknown as GeoJsonObject,
+    landmarks: SWFL_LANDMARKS,
+    attribution: MAP_DATA_ATTRIBUTION,
+  },
+};
 
 /** Default Southwest Florida viewport (Fort Myers / Sanibel / Charlotte Harbor). */
 export const DEFAULT_SWFL_VIEWPORT: MapViewport = {
@@ -79,10 +135,11 @@ export function resolveRegionViewport(region: RegionMetadata | null | undefined)
     typeof region.center_lng === 'number' &&
     Number.isFinite(region.center_lng)
   ) {
-    const zoom =
+    const rawZoom =
       typeof region.default_zoom === 'number' && Number.isFinite(region.default_zoom)
         ? region.default_zoom
         : DEFAULT_SWFL_VIEWPORT.zoom;
+    const zoom = Math.min(MAP_MAX_ZOOM, Math.max(MAP_MIN_ZOOM, rawZoom));
     return {
       centerLat: region.center_lat,
       centerLng: region.center_lng,

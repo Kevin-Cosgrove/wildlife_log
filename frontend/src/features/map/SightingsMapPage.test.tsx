@@ -7,7 +7,7 @@ import type { AuthClient } from '../../lib/cognito';
 import type { RegionsResponse } from '../dex/types';
 import { SightingsMapPage } from './SightingsMapPage';
 import { extractUnlockedSpeciesOptions, filterMapSightings } from './filtering';
-import { MAP_TILE_URL } from './mapConfig';
+import { MAP_DATA_ATTRIBUTION, REGION_BASEMAPS } from './mapConfig';
 import type { MapSighting, SightingsMapResponse } from './types';
 
 function createAuthClient(): AuthClient {
@@ -127,7 +127,7 @@ function renderMapPage(mapResponse: SightingsMapResponse) {
 }
 
 describe('SightingsMapPage', () => {
-  it('renders centered on Southwest Florida with Carto Voyager tiles and category-colored pins', async () => {
+  it('renders centered on Southwest Florida with bundled offline basemap and category-colored pins', async () => {
     const { container, mapFetcher } = renderMapPage({
       region_id: 'swfl',
       region: SWFL_REGIONS_RESPONSE.regions[0],
@@ -146,9 +146,20 @@ describe('SightingsMapPage', () => {
     expect(screen.getByTestId('map-pin-count')).toHaveTextContent('3 pins');
     expect(screen.queryByTestId('map-empty-prompt')).not.toBeInTheDocument();
 
-    // Leaflet map container and Carto Voyager tile layer mounted
-    expect(container.querySelector('.leaflet-container')).toBeTruthy();
-    expect(MAP_TILE_URL).toContain('basemaps.cartocdn.com/rastertiles/voyager');
+    // Leaflet map container renders bundled geometry with zero external tile layers
+    const mapContainer = container.querySelector('.leaflet-container');
+    expect(mapContainer).toBeTruthy();
+    expect(mapContainer?.getAttribute('data-basemap-mode')).toBe('bundled');
+    expect(REGION_BASEMAPS.swfl).toBeTruthy();
+    expect(MAP_DATA_ATTRIBUTION).toContain('US Census Bureau');
+    expect(container.querySelectorAll('.leaflet-tile')).toHaveLength(0);
+    expect(container.innerHTML).not.toContain('basemaps.cartocdn.com');
+    expect(
+      container.querySelectorAll('.leaflet-basemap-land-pane path').length,
+    ).toBeGreaterThan(20);
+    expect(
+      container.querySelector('[data-landmark-id="fort-myers"]'),
+    ).toHaveTextContent('Fort Myers');
 
     // Verify pins or clusters rendered in Leaflet marker pane
     await waitFor(() => {
