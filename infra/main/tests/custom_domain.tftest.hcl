@@ -7,13 +7,6 @@ mock_provider "aws" {
     }
   }
 
-  mock_data "aws_route53_zone" {
-    defaults = {
-      zone_id = "Z0123456789ABCDEF"
-      name    = "wildlifedex.com"
-    }
-  }
-
   mock_resource "aws_acm_certificate" {
     defaults = {
       arn = "arn:aws:acm:us-east-1:123456789012:certificate/mock-cert-id"
@@ -101,8 +94,13 @@ run "automated_route53_custom_domain_mode" {
   }
 
   assert {
-    condition     = length(aws_route53_record.web_alias) == 4
-    error_message = "Four Route 53 alias records (apex A/AAAA and www A/AAAA) should be created."
+    condition     = length(aws_route53_record.web_alias) == 4 && alltrue([for r in aws_route53_record.web_alias : r.zone_id == "Z0123456789ABCDEF"])
+    error_message = "Four Route 53 alias records (apex A/AAAA and www A/AAAA) should be created in the configured hosted zone."
+  }
+
+  assert {
+    condition     = length(aws_route53_record.acm_validation) == 2 && alltrue([for r in aws_route53_record.acm_validation : r.zone_id == "Z0123456789ABCDEF"])
+    error_message = "ACM validation records should be created in the configured hosted zone."
   }
 
   assert {
