@@ -11,6 +11,8 @@ export interface UpdateSightingPayload {
   notes?: string;
   observed_at?: string;
   location_label?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface UpdateSightingResponse {

@@ -216,6 +216,68 @@ describe('SpeciesDetailPage & UnlockReveal', () => {
     expect(screen.getByTestId('trophy-badge-s2')).toBeInTheDocument();
   });
 
+  it('adds coordinates to an unpinned sighting and clears coordinates on a pinned sighting', async () => {
+    const user = userEvent.setup();
+    const detail = makeDetailResponse();
+    // Make s2 unpinned initially
+    detail.sightings[0] = { ...detail.sightings[0], lat: null, lng: null };
+
+    const updateSighting = vi
+      .fn()
+      .mockResolvedValueOnce({
+        sighting: { ...detail.sightings[0], lat: 26.5555, lng: -81.9999 },
+      })
+      .mockResolvedValueOnce({
+        sighting: { ...detail.sightings[1], lat: null, lng: null },
+      });
+
+    await renderDetailPage({
+      getDetail: vi.fn().mockResolvedValue(detail),
+      updateSighting,
+    });
+
+    const cardS2 = await screen.findByTestId('sighting-card-s2');
+    expect(within(cardS2).getByTestId('sighting-pin-badge-s2')).toHaveTextContent('No pin');
+
+    await user.click(within(cardS2).getByRole('button', { name: 'Edit' }));
+    await user.type(within(cardS2).getByLabelText(/Latitude/i), '26.5555');
+    await user.type(within(cardS2).getByLabelText(/Longitude/i), '-81.9999');
+    await user.click(within(cardS2).getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() => {
+      expect(updateSighting).toHaveBeenNthCalledWith(
+        1,
+        's2',
+        expect.objectContaining({
+          lat: 26.5555,
+          lng: -81.9999,
+        }),
+        'jwt-token',
+      );
+    });
+    expect(await within(cardS2).findByTestId('sighting-pin-badge-s2')).toHaveTextContent('Pinned');
+
+    // Clear pin on s1
+    const cardS1 = screen.getByTestId('sighting-card-s1');
+    expect(within(cardS1).getByTestId('sighting-pin-badge-s1')).toHaveTextContent('Pinned');
+    await user.click(within(cardS1).getByRole('button', { name: 'Edit' }));
+    await user.click(within(cardS1).getByRole('button', { name: /Clear Pin/i }));
+    await user.click(within(cardS1).getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() => {
+      expect(updateSighting).toHaveBeenNthCalledWith(
+        2,
+        's1',
+        expect.objectContaining({
+          lat: null,
+          lng: null,
+        }),
+        'jwt-token',
+      );
+    });
+    expect(await within(cardS1).findByTestId('sighting-pin-badge-s1')).toHaveTextContent('No pin');
+  });
+
   it('handles deleting a trophy sighting and deleting the last sighting to re-lock', async () => {
     const user = userEvent.setup();
     const removeSighting = vi

@@ -3,6 +3,7 @@ import {
   MAX_PHOTO_EDGE,
   computeBoundedDimensions,
   extractPhotoExifMetadata,
+  parseExifWithGpsFallback,
   preparePhotoForUpload,
 } from './photoPrep';
 
@@ -144,5 +145,52 @@ describe('photoPrep utilities', () => {
     expect(metadata.hasExifDate).toBe(true);
     expect(metadata.lat).toBeCloseTo(26.5629, 4);
     expect(metadata.lng).toBeCloseTo(-81.9495, 4);
+  });
+
+  it('falls back to exifr.gps() when parse() omits valid GPS coordinates', async () => {
+    const file = new File(['photo'], 'snook.jpg', { type: 'image/jpeg' });
+    const parseFn = vi.fn(async () => ({
+      DateTimeOriginal: new Date('2026-07-20T12:00:00.000Z'),
+    }));
+    const gpsFn = vi.fn(async () => ({
+      latitude: 26.4491234,
+      longitude: -82.0684567,
+    }));
+
+    const metadata = await extractPhotoExifMetadata(file, {
+      exifParser: (blob) => parseExifWithGpsFallback(blob, parseFn, gpsFn),
+    });
+
+    expect(parseFn).toHaveBeenCalledTimes(1);
+    expect(gpsFn).toHaveBeenCalledTimes(1);
+    expect(metadata).toEqual({
+      observedAt: '2026-07-20T12:00:00.000Z',
+      hasExifDate: true,
+      lat: 26.449123,
+      lng: -82.068457,
+    });
+  });
+
+  it('recovers gracefully when both parse() and gps() throw', async () => {
+    const fixedNow = new Date('2026-07-21T09:00:00.000Z');
+    const file = new File(['broken'], 'broken.jpg', { type: 'image/jpeg' });
+    const parseFn = vi.fn(async () => {
+      throw new Error('parse failed');
+    });
+    const gpsFn = vi.fn(async () => {
+      throw new Error('gps failed');
+    });
+
+    const metadata = await extractPhotoExifMetadata(file, {
+      now: () => fixedNow,
+      exifParser: (blob) => parseExifWithGpsFallback(blob, parseFn, gpsFn),
+    });
+
+    expect(metadata).toEqual({
+      observedAt: '2026-07-21T09:00:00.000Z',
+      hasExifDate: false,
+      lat: null,
+      lng: null,
+    });
   });
 });
