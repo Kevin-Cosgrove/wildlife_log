@@ -124,6 +124,7 @@ jobs:
         if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != ''
         env:
           GEMINI_API_KEY_SSM_PARAMETER_NAME: ${{ vars.GEMINI_API_KEY_SSM_PARAMETER_NAME }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
           ROUTE53_ZONE_ID: ${{ vars.ROUTE53_ZONE_ID }}
           ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
@@ -131,6 +132,9 @@ jobs:
           TF_ARGS=(-no-color -var="environment=prod")
           if [[ -n "${GEMINI_API_KEY_SSM_PARAMETER_NAME}" ]]; then
             TF_ARGS+=(-var="gemini_api_key_ssm_parameter_name=${GEMINI_API_KEY_SSM_PARAMETER_NAME}")
+          fi
+          if [[ -n "${GEMINI_MODEL}" ]]; then
+            TF_ARGS+=(-var="gemini_model=${GEMINI_MODEL}")
           fi
           if [[ -n "${CUSTOM_DOMAIN_NAME}" ]]; then
             TF_ARGS+=(-var="custom_domain_name=${CUSTOM_DOMAIN_NAME}")

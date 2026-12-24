@@ -2,6 +2,8 @@ project_name                      = "wildlife-dex"
 environment                       = "prod"
 aws_region                        = "us-east-1"
 gemini_api_key_ssm_parameter_name = "/schoolhouse-rock-prod/gemini-api-key"
+# Optional Gemini model override (defaults to gemini-3.8-flash; supports Gemini 3.x Flash models such as gemini-3.5-flash-lite)
+# gemini_model = "gemini-3.8-flash"
 
 # Optional custom domain with automated Route 53 DNS + ACM TLS (recommended)
 # Leave commented to use the default CloudFront HTTPS URL.

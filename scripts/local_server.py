@@ -62,7 +62,7 @@ from services.gemini_client import (
     format_scientific_display_name,
     normalize_scientific_name,
 )
-from shared.config import Settings
+from shared.config import DEFAULT_GEMINI_MODEL, Settings
 
 JWT_SECRET = secrets.token_hex(32)
 AWS_REGION = "us-east-1"
@@ -795,6 +795,7 @@ class LocalRuntime:
 
         self.s3 = LocalS3Client(self.base_url)
         self.auth = LocalAuthStore()
+        gemini_model = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_GEMINI_MODEL
         self.settings = Settings(
             environment="local",
             aws_region=AWS_REGION,
@@ -805,11 +806,12 @@ class LocalRuntime:
             user_unlocks_table=TABLE_NAMES["user_unlocks"],
             user_sightings_table=TABLE_NAMES["user_sightings"],
             photos_bucket=BUCKET_NAME,
+            gemini_model=gemini_model,
         )
 
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
         if use_live_gemini and gemini_key:
-            self.gemini: Any = GeminiWildlifeClient(api_key=gemini_key)
+            self.gemini: Any = GeminiWildlifeClient(api_key=gemini_key, model=gemini_model)
             self.gemini_mode = "live"
         else:
             self.gemini = LocalGeminiWildlifeClient(catalog["species"])

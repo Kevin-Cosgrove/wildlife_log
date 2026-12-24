@@ -58,6 +58,7 @@ Key variables:
 - `environment` (default: `prod`)
 - `aws_region` (default: `us-east-1`)
 - `gemini_api_key_ssm_parameter_name` (default: `/schoolhouse-rock-prod/gemini-api-key`) — referenced **read-only** via IAM ARN; Terraform never creates, reads, modifies, or destroys this parameter.
+- `gemini_model` (default: `gemini-3.8-flash`) — Gemini Developer API model ID wired into the `identify` and `sightings` Lambda functions as `GEMINI_MODEL` (compatible with Gemini 3.x Flash models such as `gemini-3.8-flash` and `gemini-3.5-flash-lite`).
 - `custom_domain_name` / `route53_zone_id` (optional, `null` by default to use the CloudFront default HTTPS URL; when both are set, Terraform automates ACM TLS issuance, DNS validation, apex/`www` alias records, and canonical 301 redirection to `https://<custom_domain_name>`)
 - `acm_certificate_arn` (optional bring-your-own ACM certificate ARN in `us-east-1` when `custom_domain_name` is set without `route53_zone_id`)
 
@@ -83,6 +84,7 @@ Wildlife Dex uses keyless AWS OIDC authentication in GitHub Actions (no static A
    - `AWS_PLAN_ROLE_ARN` = `terraform -chdir=infra/bootstrap output -raw github_plan_role_arn`
    - Optional overrides (leave unset to use `infra/main/variables.tf` defaults):
      - `GEMINI_API_KEY_SSM_PARAMETER_NAME`
+     - `GEMINI_MODEL`
      - `CUSTOM_DOMAIN_NAME`
      - `ROUTE53_ZONE_ID`
      - `ACM_CERTIFICATE_ARN`

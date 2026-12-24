@@ -11,9 +11,9 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
-from shared.config import Settings
+from shared.config import DEFAULT_GEMINI_MODEL, Settings
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_THINKING_CONFIG = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
 
 WildlifeCategory = Literal[
     "fish",
@@ -260,7 +260,7 @@ class GeminiWildlifeClient:
             self._client = genai.Client(api_key=api_key)
         else:
             raise GeminiClientError("Either api_key or genai_client must be provided.")
-        self.model = model
+        self.model = model.strip() if isinstance(model, str) and model.strip() else DEFAULT_GEMINI_MODEL
 
     @classmethod
     def from_settings(
@@ -268,14 +268,15 @@ class GeminiWildlifeClient:
         settings: Settings,
         *,
         ssm_client: Any = None,
-        model: str = DEFAULT_GEMINI_MODEL,
+        model: str | None = None,
     ) -> GeminiWildlifeClient:
         api_key = load_gemini_api_key(
             settings.gemini_api_key_ssm_param,
             aws_region=settings.aws_region,
             ssm_client=ssm_client,
         )
-        return cls(api_key=api_key, model=model)
+        resolved_model = (model or settings.gemini_model or DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+        return cls(api_key=api_key, model=resolved_model)
 
     def _parse_structured(self, response: Any, schema_cls: type[TModel]) -> TModel:
         parsed = getattr(response, "parsed", None)
@@ -326,7 +327,7 @@ class GeminiWildlifeClient:
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=IdentificationResult,
-                    temperature=0.2,
+                    thinking_config=DEFAULT_THINKING_CONFIG,
                 ),
             )
             return self._parse_structured(response, IdentificationResult)
@@ -365,7 +366,7 @@ class GeminiWildlifeClient:
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=ManualSpeciesValidationResult,
-                    temperature=0.1,
+                    thinking_config=DEFAULT_THINKING_CONFIG,
                 ),
             )
             return self._parse_structured(response, ManualSpeciesValidationResult)
@@ -393,7 +394,9 @@ class GeminiWildlifeClient:
                 contents=[prompt],
                 config=types.GenerateContentConfig(
                     tools=[google_search_tool],
-                    temperature=0.2,
+                    response_mime_type="application/json",
+                    response_schema=schema_cls,
+                    thinking_config=DEFAULT_THINKING_CONFIG,
                 ),
             )
         except Exception as exc:
@@ -403,9 +406,9 @@ class GeminiWildlifeClient:
         raw_text = getattr(response, "text", None) or ""
 
         try:
-            parsed = schema_cls.model_validate_json(_extract_json_text(raw_text))
+            parsed = self._parse_structured(response, schema_cls)
             return parsed, citations
-        except (ValidationError, ValueError, json.JSONDecodeError):
+        except (GeminiClientError, ValidationError, ValueError, json.JSONDecodeError):
             # Single fast JSON-repair pass preserving the already-grounded facts
             repair_prompt = (
                 "Convert the following grounded wildlife notes into valid JSON strictly matching the schema. "
@@ -419,7 +422,7 @@ class GeminiWildlifeClient:
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
                         response_schema=schema_cls,
-                        temperature=0.0,
+                        thinking_config=DEFAULT_THINKING_CONFIG,
                     ),
                 )
                 parsed = self._parse_structured(repair_response, schema_cls)
