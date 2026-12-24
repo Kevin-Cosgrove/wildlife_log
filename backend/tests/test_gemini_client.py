@@ -8,9 +8,12 @@ from unittest.mock import MagicMock
 
 import boto3
 import pytest
+from google.genai import types
 from moto import mock_aws
+from pydantic import BaseModel
 
 from services.gemini_client import (
+    DEFAULT_GEMINI_MODEL,
     GeminiClientError,
     GeminiWildlifeClient,
     clear_api_key_cache,
@@ -18,6 +21,7 @@ from services.gemini_client import (
     load_gemini_api_key,
     normalize_scientific_name,
 )
+from shared.config import Settings
 
 
 def _fake_response(payload: dict, citations: list[tuple[str, str]] | None = None) -> SimpleNamespace:
@@ -266,3 +270,112 @@ def test_identify_raises_domain_error_on_malformed_response() -> None:
             region_display_name="Southwest Florida",
             region_id="swfl",
         )
+
+
+def test_default_model_and_thinking_config_without_temperature() -> None:
+    mock_genai = MagicMock()
+    mock_genai.models.generate_content.return_value = _fake_response(
+        {
+            "is_wildlife": True,
+            "valid_in_region": True,
+            "common_name": "Florida Cottonmouth",
+            "scientific_display_name": "Agkistrodon conanti",
+            "scientific_name_slug": "agkistrodon-conanti",
+            "category": "reptile_amphibian",
+            "habitat_type": "both",
+            "native_status": "native",
+        }
+    )
+
+    client = GeminiWildlifeClient(genai_client=mock_genai)
+    assert client.model == DEFAULT_GEMINI_MODEL == "gemini-3.8-flash"
+
+    client.validate_manual_species(
+        species_input="cottonmouth",
+        region_display_name="Southwest Florida",
+        region_id="swfl",
+    )
+
+    call_kwargs = mock_genai.models.generate_content.call_args.kwargs
+    assert call_kwargs["model"] == "gemini-3.8-flash"
+    cfg = call_kwargs["config"]
+    assert cfg.temperature is None
+    assert cfg.thinking_config is not None
+    assert cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW
+
+
+@mock_aws
+def test_from_settings_uses_configured_gemini_model() -> None:
+    clear_api_key_cache()
+    ssm = boto3.client("ssm", region_name="us-east-1")
+    ssm.put_parameter(
+        Name="/schoolhouse-rock-prod/gemini-api-key",
+        Value="secret-gemini-key-456",
+        Type="SecureString",
+    )
+    settings = Settings(
+        environment="prod",
+        aws_region="us-east-1",
+        gemini_api_key_ssm_param="/schoolhouse-rock-prod/gemini-api-key",
+        regions_table="r",
+        species_table="s",
+        region_species_table="rs",
+        user_unlocks_table="uu",
+        user_sightings_table="us",
+        photos_bucket="b",
+        gemini_model="gemini-3.5-flash-lite",
+    )
+
+    client = GeminiWildlifeClient.from_settings(settings, ssm_client=ssm)
+    assert client.model == "gemini-3.5-flash-lite"
+
+    override = GeminiWildlifeClient.from_settings(settings, ssm_client=ssm, model="gemini-3.8-flash")
+    assert override.model == "gemini-3.8-flash"
+    clear_api_key_cache()
+
+
+class _GroundedFact(BaseModel):
+    summary: str
+
+
+def test_generate_grounded_json_sends_schema_and_uses_repair_fallback() -> None:
+    mock_genai = MagicMock()
+    mock_genai.models.generate_content.side_effect = [
+        SimpleNamespace(
+            text="Common snook are estuarine gamefish.",
+            parsed=None,
+            candidates=[
+                SimpleNamespace(
+                    grounding_metadata=SimpleNamespace(
+                        grounding_chunks=[
+                            SimpleNamespace(web=SimpleNamespace(title="FWC", uri="https://myfwc.com/snook"))
+                        ]
+                    )
+                )
+            ],
+        ),
+        _fake_response({"summary": "Estuarine gamefish"}),
+    ]
+
+    client = GeminiWildlifeClient(genai_client=mock_genai)
+    parsed, citations = client.generate_grounded_json(
+        prompt="Research Common Snook",
+        schema_cls=_GroundedFact,
+    )
+
+    assert parsed == _GroundedFact(summary="Estuarine gamefish")
+    assert citations == [{"title": "FWC", "url": "https://myfwc.com/snook"}]
+    assert mock_genai.models.generate_content.call_count == 2
+
+    primary_cfg = mock_genai.models.generate_content.call_args_list[0].kwargs["config"]
+    assert primary_cfg.tools is not None and len(primary_cfg.tools) == 1
+    assert primary_cfg.response_mime_type == "application/json"
+    assert primary_cfg.response_schema is _GroundedFact
+    assert primary_cfg.temperature is None
+    assert primary_cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW
+
+    repair_cfg = mock_genai.models.generate_content.call_args_list[1].kwargs["config"]
+    assert repair_cfg.response_mime_type == "application/json"
+    assert repair_cfg.response_schema is _GroundedFact
+    assert repair_cfg.temperature is None
+    assert repair_cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW

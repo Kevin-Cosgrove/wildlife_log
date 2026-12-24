@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+
 
 @dataclass(frozen=True, slots=True)
 class Settings:
@@ -19,9 +21,11 @@ class Settings:
     user_unlocks_table: str
     user_sightings_table: str
     photos_bucket: str
+    gemini_model: str = DEFAULT_GEMINI_MODEL
 
     @classmethod
     def from_env(cls) -> Settings:
+        raw_model = os.getenv("GEMINI_MODEL", "").strip()
         return cls(
             environment=os.getenv("ENVIRONMENT", "prod"),
             aws_region=os.getenv("AWS_REGION", "us-east-1"),
@@ -35,4 +39,5 @@ class Settings:
             user_unlocks_table=os.getenv("USER_UNLOCKS_TABLE", ""),
             user_sightings_table=os.getenv("USER_SIGHTINGS_TABLE", ""),
             photos_bucket=os.getenv("PHOTOS_BUCKET", ""),
+            gemini_model=raw_model or DEFAULT_GEMINI_MODEL,
         )

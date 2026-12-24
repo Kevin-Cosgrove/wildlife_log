@@ -22,6 +22,17 @@ variable "gemini_api_key_ssm_parameter_name" {
   default     = "/schoolhouse-rock-prod/gemini-api-key"
 }
 
+variable "gemini_model" {
+  description = "Gemini Developer API model ID used for wildlife identification, manual validation, and grounded species enrichment."
+  type        = string
+  default     = "gemini-3.8-flash"
+
+  validation {
+    condition     = length(trimspace(var.gemini_model)) > 0
+    error_message = "gemini_model must be a non-empty Gemini model identifier (for example gemini-3.8-flash)."
+  }
+}
+
 variable "custom_domain_name" {
   description = "Optional apex custom domain name for CloudFront (e.g., wildlifedex.com). Leave null to use the default CloudFront HTTPS domain."
   type        = string

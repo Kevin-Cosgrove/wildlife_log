@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from shared.auth import AuthenticatedUser, AuthenticationError, extract_user
-from shared.config import Settings
+from shared.config import DEFAULT_GEMINI_MODEL, Settings
 from shared.responses import error_response, json_response
 
 
@@ -81,6 +81,16 @@ def test_error_response_structure() -> None:
 
 def test_settings_from_env_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY_SSM_PARAM", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
     settings = Settings.from_env()
     assert settings.aws_region == "us-east-1"
     assert settings.gemini_api_key_ssm_param == "/schoolhouse-rock-prod/gemini-api-key"
+    assert settings.gemini_model == DEFAULT_GEMINI_MODEL == "gemini-3.8-flash"
+
+
+def test_settings_from_env_gemini_model_override_and_blank_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_MODEL", "  gemini-3.5-flash-lite  ")
+    assert Settings.from_env().gemini_model == "gemini-3.5-flash-lite"
+
+    monkeypatch.setenv("GEMINI_MODEL", "   ")
+    assert Settings.from_env().gemini_model == DEFAULT_GEMINI_MODEL

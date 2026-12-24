@@ -489,6 +489,7 @@ resource "aws_lambda_function" "identify" {
     variables = {
       ENVIRONMENT              = var.environment
       GEMINI_API_KEY_SSM_PARAM = var.gemini_api_key_ssm_parameter_name
+      GEMINI_MODEL             = var.gemini_model
       REGIONS_TABLE            = aws_dynamodb_table.regions.name
       REGION_SPECIES_TABLE     = aws_dynamodb_table.region_species.name
       PHOTOS_BUCKET            = aws_s3_bucket.photos.bucket
@@ -636,6 +637,7 @@ resource "aws_lambda_function" "sightings" {
     variables = {
       ENVIRONMENT              = var.environment
       GEMINI_API_KEY_SSM_PARAM = var.gemini_api_key_ssm_parameter_name
+      GEMINI_MODEL             = var.gemini_model
       REGIONS_TABLE            = aws_dynamodb_table.regions.name
       SPECIES_TABLE            = aws_dynamodb_table.species.name
       REGION_SPECIES_TABLE     = aws_dynamodb_table.region_species.name
